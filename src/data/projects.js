@@ -25,7 +25,7 @@ export const siteIdentity = {
   subtitle: 'Ausgebildeter Fotograf aus Düsseldorf',
   heroIntro:
     'Ausgebildeter Fotograf aus Düsseldorf mit Fokus auf authentische Bilder – analog inspiriert, aber modern und auf das Wesentliche reduziert.',
-  email: 'contact.samirfeikert@gmail.com',
+  email: 'mail@samirfeikert.com',
   phone: '+49 176 31501119',
   instagram: {
     handle: '@samirfeikert',
