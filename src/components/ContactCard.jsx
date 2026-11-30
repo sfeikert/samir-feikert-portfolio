@@ -141,9 +141,9 @@ export default function ContactCard({
   }`;
 
   return (
-    <div className="sf-glass-panel relative grid w-full rounded-[28px] sm:rounded-[32px] overflow-hidden md:grid-cols-2 lg:grid-cols-3">
+    <div className="relative grid w-full md:grid-cols-2 lg:grid-cols-3">
       {/* Left: Editorial Copy & 2 Direct Contact Tiles (E-Mail + Instagram) */}
-      <div className="flex flex-col justify-between px-6 py-7 sm:px-10 sm:py-10 lg:col-span-2">
+      <div className="flex flex-col justify-between px-6 py-7 sm:px-10 sm:py-10 lg:px-12 lg:py-12 lg:col-span-2">
         <div className="space-y-3.5">
           <h3 className="font-display font-medium uppercase text-2xl sm:text-3xl lg:text-4xl leading-[1.08] tracking-[-0.015em] text-ink">
             Anfrage
