@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { exhibitionItems as defaultExhibitionItems } from '../data/projects.js';
+import LiquidGlassButton from './ui/LiquidGlassButton.jsx';
 
 const FOCUSABLE_SELECTOR =
   'a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])';
@@ -238,12 +239,11 @@ export default function ExhibitionOverlay({ isOpen, onClose, items }) {
         <span className="font-display font-medium uppercase text-sm sm:text-base tracking-[0.02em]">
           Exhibition
         </span>
-        <button
+        <LiquidGlassButton
           ref={closeButtonRef}
-          type="button"
+          size="close"
           onClick={requestClose}
           aria-label="Schließen"
-          className="inline-flex items-center justify-center min-w-[44px] min-h-[44px] -mr-3 text-ink hover:text-ink-muted active:opacity-70 transition-colors cursor-pointer"
         >
           <svg
             aria-hidden="true"
@@ -253,7 +253,7 @@ export default function ExhibitionOverlay({ isOpen, onClose, items }) {
           >
             <path d="M2 2L14 14M14 2L2 14" />
           </svg>
-        </button>
+        </LiquidGlassButton>
       </div>
 
       {/* Continuous Irregular Overlapping Collage (Zero Captions, Direct Project Links) */}

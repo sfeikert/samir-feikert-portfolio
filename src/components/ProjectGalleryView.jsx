@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import HeaderBar from './HeaderBar.jsx';
 import MinimalFooter from './MinimalFooter.jsx';
+import LiquidGlassButton from './ui/LiquidGlassButton.jsx';
 
 function formatCounter(num) {
   return String(num).padStart(2, '0');
@@ -22,10 +23,12 @@ function navigateBackToOverview() {
 }
 
 const STAGE_AUTO_MEDIA_CLASS =
-  'max-h-[66vh] sm:max-h-[74vh] supports-[height:100svh]:max-h-[66svh] sm:supports-[height:100svh]:max-h-[74svh] max-w-[88vw] sm:max-w-[80vw] w-auto h-auto object-contain pointer-events-none';
+  'max-h-[66vh] sm:max-h-[74vh] supports-[height:100svh]:max-h-[66svh] sm:supports-[height:100svh]:max-h-[74svh] max-w-[88vw] sm:max-w-[74vw] lg:max-w-[78vw] w-auto h-auto object-contain pointer-events-none';
 
 const STAGE_FIXED_BOX_CLASS =
-  'relative max-h-[66vh] sm:max-h-[74vh] supports-[height:100svh]:max-h-[66svh] sm:supports-[height:100svh]:max-h-[74svh] max-w-[88vw] sm:max-w-[80vw] h-[64vh] sm:h-[72vh] supports-[height:100svh]:h-[64svh] sm:supports-[height:100svh]:h-[72svh] w-auto overflow-hidden bg-ink-tint pointer-events-none';
+  'relative max-h-[66vh] sm:max-h-[74vh] supports-[height:100svh]:max-h-[66svh] sm:supports-[height:100svh]:max-h-[74svh] max-w-[88vw] sm:max-w-[74vw] lg:max-w-[78vw] h-[64vh] sm:h-[72vh] supports-[height:100svh]:h-[64svh] sm:supports-[height:100svh]:h-[72svh] w-auto overflow-hidden bg-ink-tint pointer-events-none';
+
+const STAGE_IMG_SIZES = '(min-width: 1024px) 78vw, (min-width: 640px) 74vw, 88vw';
 
 function StageVideo({ media, isCurrent, autoAspect }) {
   const videoRef = useRef(null);
@@ -225,6 +228,26 @@ export default function ProjectGalleryView({
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [goNext, goPrev]);
 
+  // Reset stage pointer state if a press started on <main> and finished outside it (e.g. over an arrow or window edge)
+  useEffect(() => {
+    const clearStagePointer = () => {
+      if (!pointerRef.current.isDown) return;
+      pointerRef.current.isDown = false;
+      pointerRef.current.axis = null;
+      setIsTouchDragging(false);
+      setDragOffsetX(0);
+    };
+
+    window.addEventListener('pointerup', clearStagePointer);
+    window.addEventListener('pointercancel', clearStagePointer);
+    window.addEventListener('blur', clearStagePointer);
+    return () => {
+      window.removeEventListener('pointerup', clearStagePointer);
+      window.removeEventListener('pointercancel', clearStagePointer);
+      window.removeEventListener('blur', clearStagePointer);
+    };
+  }, []);
+
   // Preload & pre-decode adjacent stage WebP images in memory for zero-flicker click-through
   useEffect(() => {
     if (total <= 1) return;
@@ -241,7 +264,7 @@ export default function ProjectGalleryView({
         const preload = new Image();
         preload.decoding = 'sync';
         if (item.stageSrcSet) {
-          preload.sizes = '(min-width: 640px) 80vw, 88vw';
+          preload.sizes = STAGE_IMG_SIZES;
           preload.srcset = item.stageSrcSet;
         }
         preload.src = targetSrc;
@@ -384,98 +407,145 @@ export default function ProjectGalleryView({
       <section className="relative h-[100vh] supports-[height:100svh]:h-[100svh] min-h-[540px] w-full flex flex-col justify-between overflow-hidden">
         <HeaderBar identity={identity} showBackLink exhibitionItems={exhibitionItems} />
 
-        {/* Main Interactive Single-Image Stage (Click or Swipe to Step Through — Zero White Flash) */}
-        <main
-          id="main-content"
-          onPointerEnter={updateDesktopCursor}
-          onPointerDown={handleStagePointerDown}
-          onPointerMove={handleStagePointerMove}
-          onPointerUp={handleStagePointerUp}
-          onPointerCancel={handleStagePointerCancel}
-          title="Klicken oder wischen zum Durchblättern"
-          style={{
-            touchAction: 'pan-y',
-            cursor: total <= 1 ? 'pointer' : stageCursor,
-          }}
-          className="sf-no-callout relative flex-1 w-full flex items-center justify-center px-6 sm:px-12 lg:px-20 overflow-hidden"
-        >
-          {images.map((media, idx) => {
-            const isCurrent = idx === currentIndex;
-            const isNeighbor =
-              total > 1 &&
-              (idx === (currentIndex + 1) % total ||
-                idx === (currentIndex + 2) % total ||
-                idx === (currentIndex - 1 + total) % total);
+        {/* Main Interactive Single-Image Stage + Symmetrical Liquid Glass Arrows */}
+        <div className="relative flex-1 w-full min-h-0 flex items-center justify-center overflow-hidden">
+          <main
+            id="main-content"
+            onPointerEnter={updateDesktopCursor}
+            onPointerDown={handleStagePointerDown}
+            onPointerMove={handleStagePointerMove}
+            onPointerUp={handleStagePointerUp}
+            onPointerCancel={handleStagePointerCancel}
+            title={total > 1 ? 'Klicken oder wischen zum Durchblättern' : undefined}
+            style={{
+              touchAction: 'pan-y',
+              cursor: total <= 1 ? 'default' : stageCursor,
+            }}
+            className="sf-no-callout relative w-full h-full flex items-center justify-center px-6 sm:px-12 lg:px-20 overflow-hidden"
+          >
+            {images.map((media, idx) => {
+              const isCurrent = idx === currentIndex;
+              const isNeighbor =
+                total > 1 &&
+                (idx === (currentIndex + 1) % total ||
+                  idx === (currentIndex + 2) % total ||
+                  idx === (currentIndex - 1 + total) % total);
 
-            if (!isCurrent && !isNeighbor) return null;
+              if (!isCurrent && !isNeighbor) return null;
 
-            const mediaAutoAspect = !media.aspect || media.aspect === 'auto';
-            const stageImgSrc = media.stageSrc || media.src;
-            const stageImgSizes = media.stageSrcSet ? '(min-width: 640px) 80vw, 88vw' : undefined;
-            const slideAlt = isCurrent ? `${project.label || 'Projekt'} — ${idx + 1}` : '';
+              const mediaAutoAspect = !media.aspect || media.aspect === 'auto';
+              const stageImgSrc = media.stageSrc || media.src;
+              const stageImgSizes = media.stageSrcSet ? STAGE_IMG_SIZES : undefined;
+              const slideAlt = isCurrent ? `${project.label || 'Projekt'} — ${idx + 1}` : '';
 
-            return (
-              <div
-                key={`${media.src}-${idx}`}
-                aria-hidden={!isCurrent}
-                style={{
-                  transform: `translate3d(${isCurrent ? dragOffsetX : 0}px, 0, 0)`,
-                }}
-                className={`${
-                  isCurrent && isTouchDragging
-                    ? 'transition-opacity'
-                    : 'transition-[opacity,transform]'
-                } duration-200 ease-out ${
-                  isCurrent
-                    ? 'relative z-10 opacity-100 flex items-center justify-center max-w-full max-h-full'
-                    : 'absolute inset-0 z-0 opacity-0 pointer-events-none flex items-center justify-center px-6 sm:px-12 lg:px-20'
-                }`}
-              >
-                {mediaAutoAspect ? (
-                  media.type === 'video' ? (
-                    <StageVideo media={media} isCurrent={isCurrent} autoAspect />
-                  ) : (
-                    <img
-                      src={stageImgSrc}
-                      srcSet={media.stageSrcSet}
-                      sizes={stageImgSizes}
-                      alt={slideAlt}
-                      width={media.width || 1080}
-                      height={media.height || 1350}
-                      loading="eager"
-                      decoding="sync"
-                      draggable={false}
-                      className={STAGE_AUTO_MEDIA_CLASS}
-                    />
-                  )
-                ) : (
-                  <div
-                    style={{ aspectRatio: media.aspect }}
-                    className={STAGE_FIXED_BOX_CLASS}
-                  >
-                    {media.type === 'video' ? (
-                      <StageVideo media={media} isCurrent={isCurrent} autoAspect={false} />
+              return (
+                <div
+                  key={`${media.src}-${idx}`}
+                  aria-hidden={!isCurrent}
+                  style={{
+                    transform: `translate3d(${isCurrent ? dragOffsetX : 0}px, 0, 0)`,
+                  }}
+                  className={`${
+                    isCurrent && isTouchDragging
+                      ? 'transition-opacity'
+                      : 'transition-[opacity,transform]'
+                  } duration-200 ease-out ${
+                    isCurrent
+                      ? 'relative z-10 opacity-100 flex items-center justify-center max-w-full max-h-full'
+                      : 'absolute inset-0 z-0 opacity-0 pointer-events-none flex items-center justify-center px-6 sm:px-12 lg:px-20'
+                  }`}
+                >
+                  {mediaAutoAspect ? (
+                    media.type === 'video' ? (
+                      <StageVideo media={media} isCurrent={isCurrent} autoAspect />
                     ) : (
                       <img
                         src={stageImgSrc}
                         srcSet={media.stageSrcSet}
                         sizes={stageImgSizes}
                         alt={slideAlt}
+                        width={media.width || 1080}
+                        height={media.height || 1350}
                         loading="eager"
                         decoding="sync"
                         draggable={false}
-                        className="w-full h-full object-cover"
+                        className={STAGE_AUTO_MEDIA_CLASS}
                       />
-                    )}
-                  </div>
-                )}
-              </div>
-            );
-          })}
-        </main>
+                    )
+                  ) : (
+                    <div
+                      style={{ aspectRatio: media.aspect }}
+                      className={STAGE_FIXED_BOX_CLASS}
+                    >
+                      {media.type === 'video' ? (
+                        <StageVideo media={media} isCurrent={isCurrent} autoAspect={false} />
+                      ) : (
+                        <img
+                          src={stageImgSrc}
+                          srcSet={media.stageSrcSet}
+                          sizes={stageImgSizes}
+                          alt={slideAlt}
+                          loading="eager"
+                          decoding="sync"
+                          draggable={false}
+                          className="w-full h-full object-cover"
+                        />
+                      )}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </main>
 
-        {/* Bottom Bar of the Stage: Project Title, Step Counter & Scroll-Down Trigger */}
-        <div className="relative z-30 w-full px-6 sm:px-8 lg:px-10 pt-2 pb-[max(1rem,env(safe-area-inset-bottom))] sm:pb-5 flex items-center justify-between gap-4 shrink-0">
+          {/* Clickable Liquid Glass Left / Right Arrows (siblings of <main> so clicks step strictly once) */}
+          {total > 1 && (
+            <>
+              <div className="pointer-events-none absolute inset-y-0 left-3 sm:left-4 lg:left-8 z-20 flex items-center">
+                <LiquidGlassButton
+                  size="arrow"
+                  onClick={goPrev}
+                  aria-label="Vorheriges Bild"
+                  className="pointer-events-auto"
+                >
+                  <svg
+                    aria-hidden="true"
+                    viewBox="0 0 16 16"
+                    className="w-4 h-4 sm:w-[18px] sm:h-[18px] fill-none stroke-current transition-transform duration-200 group-hover:-translate-x-0.5"
+                    strokeWidth="1.45"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  >
+                    <path d="M10.25 3L5.25 8L10.25 13" />
+                  </svg>
+                </LiquidGlassButton>
+              </div>
+
+              <div className="pointer-events-none absolute inset-y-0 right-3 sm:right-4 lg:right-8 z-20 flex items-center">
+                <LiquidGlassButton
+                  size="arrow"
+                  onClick={goNext}
+                  aria-label="Nächstes Bild"
+                  className="pointer-events-auto"
+                >
+                  <svg
+                    aria-hidden="true"
+                    viewBox="0 0 16 16"
+                    className="w-4 h-4 sm:w-[18px] sm:h-[18px] fill-none stroke-current transition-transform duration-200 group-hover:translate-x-0.5"
+                    strokeWidth="1.45"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  >
+                    <path d="M5.75 3L10.75 8L5.75 13" />
+                  </svg>
+                </LiquidGlassButton>
+              </div>
+            </>
+          )}
+        </div>
+
+        {/* Bottom Bar of the Stage: Project Title, Centered Scroll-Down Trigger & Counter */}
+        <div className="relative z-30 w-full px-6 sm:px-8 lg:px-10 pt-2 pb-[max(1rem,env(safe-area-inset-bottom))] sm:pb-5 grid grid-cols-[1fr_auto_1fr] items-center gap-4 shrink-0">
           {/* Left: Project Title */}
           <div className="flex items-center gap-3 min-w-0">
             <h1 className="font-sans font-normal text-sm sm:text-[0.95rem] tracking-[0.12px] text-ink truncate">
@@ -488,48 +558,31 @@ export default function ProjectGalleryView({
             )}
           </div>
 
-          {/* Center: Scroll-Down Chevron to All Images Grid (44x44px hit target) */}
-          <button
-            type="button"
-            onClick={handleScrollToGrid}
-            aria-label="Alle Bilder der Serie anzeigen"
-            className="inline-flex items-center justify-center min-w-[44px] min-h-[44px] text-ink hover:text-ink-muted active:opacity-70 transition-colors cursor-pointer"
-          >
-            <svg
-              aria-hidden="true"
-              viewBox="0 0 13 8"
-              className="w-4 h-2.5 fill-none stroke-current"
-              strokeWidth="1.2"
+          {/* Center: Scroll-Down Liquid Glass Chevron to All Images Grid */}
+          <div className="justify-self-center">
+            <LiquidGlassButton
+              size="icon"
+              onClick={handleScrollToGrid}
+              aria-label="Alle Bilder der Serie anzeigen"
             >
-              <path d="M0.5 0.5L6.5 6.5L12.5 0.5" />
-            </svg>
-          </button>
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 13 8"
+                className="w-[18px] h-[11px] fill-none stroke-current transition-transform duration-200 group-hover:translate-y-0.5"
+                strokeWidth="1.35"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <path d="M0.75 0.75L6.5 6.5L12.25 0.75" />
+              </svg>
+            </LiquidGlassButton>
+          </div>
 
-          {/* Right: Prev / Counter / Next Controls (44x44px hit targets) */}
-          <div className="flex items-center gap-1 sm:gap-2 font-sans text-xs tracking-[0.12px] text-ink shrink-0 -mr-2.5">
-            <button
-              type="button"
-              onClick={goPrev}
-              aria-label="Vorheriges Bild"
-              className="inline-flex items-center justify-center min-w-[44px] min-h-[44px] text-ink-muted hover:text-ink active:opacity-70 transition-colors cursor-pointer"
-            >
-              ←
-            </button>
-            <span
-              aria-live="polite"
-              aria-atomic="true"
-              className="tabular-nums min-w-[3.5rem] text-center"
-            >
+          {/* Right: Clean Tabular Slide Counter */}
+          <div className="justify-self-end font-mono text-xs sm:text-[13px] tracking-[0.04em] text-ink-muted shrink-0">
+            <span aria-live="polite" aria-atomic="true" className="tabular-nums">
               {formatCounter(currentIndex + 1)} / {formatCounter(total)}
             </span>
-            <button
-              type="button"
-              onClick={goNext}
-              aria-label="Nächstes Bild"
-              className="inline-flex items-center justify-center min-w-[44px] min-h-[44px] text-ink-muted hover:text-ink active:opacity-70 transition-colors cursor-pointer"
-            >
-              →
-            </button>
           </div>
         </div>
       </section>
@@ -623,13 +676,19 @@ export default function ProjectGalleryView({
           <span className="font-sans text-xs tracking-[0.12px] text-ink-muted shrink-0">
             Nächstes Projekt
           </span>
-          <a
+          <LiquidGlassButton
             href={`/projects/${nextProject.slug}`}
-            className="font-display uppercase text-sm sm:text-base tracking-[0.01em] text-ink hover:opacity-70 active:opacity-60 transition-opacity min-h-[44px] inline-flex items-center gap-2 text-right"
+            size="nav"
+            className="uppercase"
           >
             <span>{nextProject.label}</span>
-            <span aria-hidden="true">→</span>
-          </a>
+            <span
+              aria-hidden="true"
+              className="sf-cta-arrow-sm text-[12px]"
+            >
+              →
+            </span>
+          </LiquidGlassButton>
         </nav>
       )}
 

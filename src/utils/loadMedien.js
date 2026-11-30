@@ -717,13 +717,16 @@ export function loadMedienProjects() {
   for (const entry of topEntries) {
     if (entry.name.startsWith('.') || !entry.isDirectory()) continue;
 
-    const lower = entry.name.toLowerCase();
+    const lower = entry.name.trim().toLowerCase();
     const entryPath = path.join(medienDir, entry.name);
 
     if (lower === 'startseite') {
       collectedFiles.push(...collectSeriesFromDir(entryPath, 'startseite', entry.name));
     } else if (lower === 'exhibition') {
       collectedFiles.push(...collectSeriesFromDir(entryPath, 'exhibition', entry.name));
+    } else if (lower === 'about') {
+      // Dedicated About portrait folder (served separately via /media/about-samir-*.webp)
+      continue;
     } else {
       // Fallback: treat any top-level project folder outside startseite/Exhibition as startseite
       collectedFiles.push(...collectFolderFiles(entryPath, entry.name, 'startseite'));

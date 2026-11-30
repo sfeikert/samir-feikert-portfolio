@@ -51,7 +51,7 @@ if (firstMedia?.type !== 'video' && (firstMedia?.stageSrc || firstMedia?.src)) {
   preloadImage = {
     href: firstMedia.stageSrc || firstMedia.src,
     srcSet: firstMedia.stageSrcSet,
-    sizes: '(min-width: 640px) 80vw, 88vw',
+    sizes: '(min-width: 1024px) 78vw, (min-width: 640px) 74vw, 88vw',
   };
 } else if (firstMedia?.type === 'video' && (firstMedia.posterWebp || firstMedia.poster)) {
   preloadImage = {

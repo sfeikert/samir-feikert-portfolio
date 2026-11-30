@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { aboutContent, siteIdentity } from '../data/projects.js';
 import ContactCard from './ContactCard.jsx';
+import LiquidGlassButton from './ui/LiquidGlassButton.jsx';
 
 const FOCUSABLE_SELECTOR =
   'a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])';
@@ -137,7 +138,7 @@ export default function AboutOverlay({
       }`}
     >
       {/* Top Header */}
-      <div className="sticky top-0 z-10 w-full px-6 sm:px-8 lg:px-10 pt-[max(1rem,env(safe-area-inset-top))] pb-4 bg-white/95 backdrop-blur-sm flex items-center justify-between border-b border-ink/10">
+      <div className="sticky top-0 z-20 w-full px-6 sm:px-8 lg:px-10 pt-[max(1rem,env(safe-area-inset-top))] pb-4 bg-white/95 backdrop-blur-sm flex items-center justify-between border-b border-ink/10">
         <div className="flex items-center gap-4">
           <span className="font-display font-medium uppercase text-sm sm:text-base tracking-[0.02em]">
             About & Anfrage
@@ -146,12 +147,11 @@ export default function AboutOverlay({
             — {fullIdentity.subtitle}
           </span>
         </div>
-        <button
+        <LiquidGlassButton
           ref={closeButtonRef}
-          type="button"
+          size="close"
           onClick={requestClose}
           aria-label="Schließen"
-          className="inline-flex items-center justify-center min-w-[44px] min-h-[44px] -mr-3 text-ink hover:text-ink-muted active:opacity-70 transition-colors cursor-pointer"
         >
           <svg
             aria-hidden="true"
@@ -161,41 +161,59 @@ export default function AboutOverlay({
           >
             <path d="M2 2L14 14M14 2L2 14" />
           </svg>
-        </button>
+        </LiquidGlassButton>
       </div>
 
-      {/* Main Content Area */}
-      <div className="max-w-5xl mx-auto px-6 sm:px-10 lg:px-12 py-16 sm:py-24 space-y-16 sm:space-y-20">
-        {/* 1. Core Statement (Über mich) */}
-        <section className="space-y-8">
+      {/* Main Content Area (Floating Frosted Glass Cards) */}
+      <div className="max-w-5xl mx-auto px-4 sm:px-8 lg:px-12 py-10 sm:py-16 space-y-7 sm:space-y-9">
+        {/* 1. Core Statement (Über mich) + Portrait */}
+        <section className="sf-glass-panel rounded-[28px] sm:rounded-[32px] p-6 sm:p-10 lg:p-12 space-y-6 sm:space-y-8">
           <h2 className="font-display font-medium text-2xl sm:text-4xl lg:text-5xl leading-[1.12] tracking-[-0.015em] text-ink">
             {content.headline}
           </h2>
 
-          <p className="font-sans font-normal text-lg sm:text-xl lg:text-2xl leading-[1.4] text-ink/90">
-            {content.lead}
-          </p>
+          <div className="grid gap-6 sm:gap-8 lg:grid-cols-[1.08fr_0.92fr] lg:items-center">
+            <div className="order-2 lg:order-1 space-y-4 sm:space-y-5">
+              <p className="font-sans font-normal text-lg sm:text-xl lg:text-2xl leading-[1.4] text-ink/90">
+                {content.lead}
+              </p>
 
-          <div className="pt-4 max-w-2xl font-sans font-normal text-base sm:text-lg leading-[1.6] text-ink-muted whitespace-pre-line">
-            {content.body}
+              <div className="font-sans font-normal text-base sm:text-lg leading-[1.6] text-ink-muted whitespace-pre-line">
+                {content.body}
+              </div>
+            </div>
+
+            <figure className="order-1 lg:order-2 sf-no-callout overflow-hidden rounded-[20px] sm:rounded-[22px] border border-ink/15 bg-ink-tint">
+              <img
+                src="/media/about-samir-1400.webp"
+                srcSet="/media/about-samir-800.webp 800w, /media/about-samir-1400.webp 1400w"
+                sizes="(min-width: 1024px) 380px, 100vw"
+                alt="Samir Feikert mit Kamera — Fotograf in Düsseldorf"
+                width={1400}
+                height={933}
+                loading="eager"
+                decoding="async"
+                draggable={false}
+                className="block w-full h-auto aspect-[3/2] object-cover object-center"
+              />
+            </figure>
           </div>
         </section>
 
-        {/* 2. Anfrage & Kontakt (ContactCard) */}
+        {/* 2. Anfrage & Kontakt (Frosted ContactCard) */}
         <section
           id="anfrage"
           ref={inquiryRef}
-          className="pt-10 sm:pt-14 border-t border-ink/15 scroll-mt-24"
+          className="scroll-mt-24"
         >
           <ContactCard
             email={fullIdentity.email}
             instagram={instagram}
-            location={fullIdentity.location || 'Düsseldorf'}
           />
         </section>
 
         {/* 3. Subtle Legal Links */}
-        <div className="pt-14 pb-4 border-t border-ink/10 flex items-center justify-end gap-6 font-sans text-xs text-ink-muted/70 tracking-[0.12px]">
+        <div className="pt-6 pb-4 px-2 border-t border-ink/[0.08] flex items-center justify-end gap-6 font-sans text-xs text-ink-muted/75 tracking-[0.12px]">
           <a
             href="/impressum"
             className="inline-flex items-center min-h-[44px] hover:text-ink active:opacity-70 transition-colors"

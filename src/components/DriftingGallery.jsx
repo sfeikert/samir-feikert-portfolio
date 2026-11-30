@@ -1,12 +1,17 @@
 import { useEffect, useRef, useState } from 'react';
 import { isVideoPath, toProjectSlug } from '../data/projects.js';
+import LiquidGlassButton from './ui/LiquidGlassButton.jsx';
 
 function getNextScrollState() {
-  const sections = Array.from(document.querySelectorAll('[data-gallery-section]'));
-  const footer = document.getElementById('contact-footer');
-
   const currentY = window.scrollY;
   const viewH = window.innerHeight;
+  const docH = document.documentElement.scrollHeight;
+  if (currentY + viewH >= docH - 24) {
+    return { nextTarget: null };
+  }
+
+  const sections = Array.from(document.querySelectorAll('[data-gallery-section]'));
+  const footer = document.getElementById('contact-footer');
   const threshold = currentY + viewH * 0.25;
 
   const getTop = (el) => {
@@ -655,6 +660,15 @@ function DriftingRow({ row, rowIndex }) {
 
 export default function DriftingGallery({ rows = [] }) {
   const [canScrollNext, setCanScrollNext] = useState(true);
+  const nextBtnWrapRef = useRef(null);
+
+  useEffect(() => {
+    if (canScrollNext) return;
+    const activeEl = document.activeElement;
+    if (activeEl && nextBtnWrapRef.current?.contains(activeEl)) {
+      activeEl.blur();
+    }
+  }, [canScrollNext]);
 
   useEffect(() => {
     const checkNextAvailability = () => {
@@ -691,27 +705,35 @@ export default function DriftingGallery({ rows = [] }) {
         ))}
       </div>
 
-      {/* Bottom-Center Next-Row Scroll Control (44x44px hit target) */}
-      <button
-        type="button"
-        onClick={handleNextSection}
-        disabled={!canScrollNext}
-        aria-label="Zur nächsten Galerie-Reihe scrollen"
-        className={`fixed bottom-[max(1.25rem,calc(env(safe-area-inset-bottom)+0.5rem))] sm:bottom-6 left-1/2 -translate-x-1/2 z-20 inline-flex items-center justify-center min-w-[44px] min-h-[44px] bg-white/85 backdrop-blur-sm border border-ink/15 rounded-full shadow-[0_2px_8px_rgba(0,0,0,0.06)] hover:bg-white text-ink hover:text-ink-muted active:opacity-70 transition-all duration-200 ${
+      {/* Bottom-Center Next-Row Scroll Control (~10% enlarged Liquid Glass) */}
+      <div
+        ref={nextBtnWrapRef}
+        aria-hidden={!canScrollNext || undefined}
+        className={`fixed bottom-[max(1.25rem,calc(env(safe-area-inset-bottom)+0.5rem))] sm:bottom-6 left-1/2 -translate-x-1/2 z-20 transition-[opacity,transform] duration-200 ${
           canScrollNext
-            ? 'opacity-100 translate-y-0 cursor-pointer'
+            ? 'opacity-100 translate-y-0 pointer-events-auto'
             : 'opacity-0 translate-y-2 pointer-events-none'
         }`}
       >
-        <svg
-          aria-hidden="true"
-          viewBox="0 0 13 8"
-          className="w-4 h-2.5 fill-none stroke-current"
-          strokeWidth="1.2"
+        <LiquidGlassButton
+          size="icon"
+          onClick={handleNextSection}
+          disabled={!canScrollNext}
+          tabIndex={canScrollNext ? undefined : -1}
+          aria-label="Zur nächsten Galerie-Reihe scrollen"
         >
-          <path d="M0.5 0.5L6.5 6.5L12.5 0.5" />
-        </svg>
-      </button>
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 13 8"
+            className="w-[18px] h-[11px] fill-none stroke-current transition-transform duration-200 group-hover:translate-y-0.5"
+            strokeWidth="1.35"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            <path d="M0.75 0.75L6.5 6.5L12.25 0.75" />
+          </svg>
+        </LiquidGlassButton>
+      </div>
     </div>
   );
 }

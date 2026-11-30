@@ -1,10 +1,13 @@
 import { useEffect, useState } from 'react';
+import TextCursorProximity from './ui/TextCursorProximity.jsx';
 
 export default function DiaText({
   words = [],
-  duration = 2400,
+  duration = 3200,
   suffix = '',
   className = '',
+  proximityContainerRef = null,
+  proximityProps = null,
 }) {
   const [state, setState] = useState({ step: 0, index: 0, prevIndex: null });
 
@@ -27,7 +30,7 @@ export default function DiaText({
       if (clearPrevTimer) window.clearTimeout(clearPrevTimer);
       clearPrevTimer = window.setTimeout(() => {
         setState((curr) => (curr.prevIndex === null ? curr : { ...curr, prevIndex: null }));
-      }, 420);
+      }, 620);
     }, duration);
 
     return () => {
@@ -40,11 +43,19 @@ export default function DiaText({
 
   const activeWord = `${words[state.index]}${suffix}`;
   const prevWord = state.prevIndex !== null ? `${words[state.prevIndex]}${suffix}` : null;
+  const isTransitioning = prevWord !== null;
+  const longestWord = words.reduce(
+    (longest, word) => (word.length > longest.length ? word : longest),
+    words[0]
+  );
 
   return (
-    <span className={`sf-dia-wrap ${className}`} aria-label={words.join(', ')}>
+    <span
+      className={`sf-dia-wrap ${isTransitioning ? 'sf-dia-clip' : ''} ${className}`.trim()}
+      aria-label={words.join(', ')}
+    >
       <span className="sf-dia-slot invisible" aria-hidden="true">
-        {activeWord}
+        {longestWord}{suffix}
       </span>
 
       {prevWord !== null && (
@@ -61,9 +72,20 @@ export default function DiaText({
         key={`in-${state.step}`}
         className={`sf-dia-slot ${state.step > 0 ? 'sf-dia-in' : ''}`}
       >
-        <span className={state.step > 0 ? 'sf-dia-shimmer' : undefined}>
-          {activeWord}
-        </span>
+        {proximityContainerRef ? (
+          <span className={state.step > 0 ? 'sf-dia-tint' : undefined}>
+            <TextCursorProximity
+              containerRef={proximityContainerRef}
+              {...proximityProps}
+            >
+              {activeWord}
+            </TextCursorProximity>
+          </span>
+        ) : (
+          <span className={state.step > 0 ? 'sf-dia-shimmer' : undefined}>
+            {activeWord}
+          </span>
+        )}
       </span>
     </span>
   );

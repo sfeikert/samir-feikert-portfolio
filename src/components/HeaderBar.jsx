@@ -2,9 +2,20 @@ import { Suspense, lazy, useEffect, useRef, useState } from 'react';
 import DiaText from './DiaText.jsx';
 import SamirWordmark from './SamirWordmark.jsx';
 import SfMonogram from './SfMonogram.jsx';
+import LiquidGlassButton from './ui/LiquidGlassButton.jsx';
+import TextCursorProximity from './ui/TextCursorProximity.jsx';
 
 const AboutOverlay = lazy(() => import('./AboutOverlay.jsx'));
 const ExhibitionOverlay = lazy(() => import('./ExhibitionOverlay.jsx'));
+
+const HERO_INTRO_PROXIMITY = {
+  radius: 62,
+  spread: 0.14,
+  styles: {
+    scale: { from: 1, to: 1.28 },
+    y: { from: 0, to: -1.8 },
+  },
+};
 
 export default function HeaderBar({ identity, showBackLink = false, exhibitionItems }) {
   const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
@@ -12,18 +23,36 @@ export default function HeaderBar({ identity, showBackLink = false, exhibitionIt
   const [activeOverlay, setActiveOverlay] = useState(null);
   const lastTriggerRef = useRef(null);
   const mobileToggleRef = useRef(null);
+  const heroIntroRef = useRef(null);
+  const heroInquiryBtnRef = useRef(null);
+  const floatingControlsRef = useRef(null);
+
+  useEffect(() => {
+    if (showScrollMark) return;
+    const activeEl = document.activeElement;
+    if (activeEl && floatingControlsRef.current?.contains(activeEl)) {
+      activeEl.blur();
+    }
+  }, [showScrollMark]);
 
   useEffect(() => {
     if (showBackLink) return;
     const handleScroll = () => {
-      setShowScrollMark(window.scrollY >= 380);
+      const heroCta = heroInquiryBtnRef.current;
+      if (heroCta) {
+        setShowScrollMark(heroCta.getBoundingClientRect().bottom <= 0);
+      } else {
+        setShowScrollMark(window.scrollY >= 580);
+      }
     };
 
     handleScroll();
     window.addEventListener('scroll', handleScroll, { passive: true });
+    window.addEventListener('resize', handleScroll, { passive: true });
 
     return () => {
       window.removeEventListener('scroll', handleScroll);
+      window.removeEventListener('resize', handleScroll);
     };
   }, [showBackLink]);
 
@@ -102,11 +131,11 @@ export default function HeaderBar({ identity, showBackLink = false, exhibitionIt
     <>
       {!showBackLink ? (
         /* =====================================================================
-           STARTSEITE: Full-Bleed SAMIR FEIKERT Wordmark + Pill Bar + Hairline + Swiss Editorial Intro
+           STARTSEITE: Full-Bleed SAMIR FEIKERT Wordmark + Liquid Glass Bar + Hairline + Interactive Intro & Hero CTA
            ===================================================================== */
         <header
           id="top"
-          className="relative z-20 w-full px-3 sm:px-5 lg:px-6 pt-3 sm:pt-4 pb-8 sm:pb-20 lg:pb-28"
+          className="relative z-20 w-full px-3 sm:px-5 lg:px-6 pt-3 sm:pt-4 pb-6 sm:pb-14 lg:pb-20"
         >
           <h1 className="m-0 w-full">
             <a
@@ -120,132 +149,156 @@ export default function HeaderBar({ identity, showBackLink = false, exhibitionIt
             </a>
           </h1>
 
-          {/* Single-Row Pill Navigation + Crisp Full-Width Hairline beneath */}
+          {/* Single-Row Liquid Glass Navigation + Crisp Full-Width Hairline beneath */}
           <nav
             aria-label="Hauptnavigation"
-            className="relative z-10 mt-1 sm:-mt-1.5 lg:-mt-4 pb-3 sm:pb-3.5 border-b border-ink/15 flex items-center justify-between gap-2"
+            className="relative z-10 mt-1.5 sm:-mt-1 lg:-mt-3.5 pb-3.5 sm:pb-4 border-b border-ink/15 flex items-center justify-between gap-2"
           >
-            <div className="flex items-center gap-1.5 sm:gap-2">
-              <button
-                type="button"
+            <div className="flex items-center gap-2 sm:gap-2.5">
+              <LiquidGlassButton
+                size="nav"
                 onClick={(e) => openOverlay('about', e.currentTarget)}
-                className="sf-pill"
               >
                 About
-              </button>
-              <button
-                type="button"
+              </LiquidGlassButton>
+              <LiquidGlassButton
+                size="nav"
                 onClick={(e) => openOverlay('exhibition', e.currentTarget)}
-                className="sf-pill"
               >
                 Exhibition
-              </button>
+              </LiquidGlassButton>
             </div>
-
-            <button
-              type="button"
-              onClick={(e) => openOverlay('inquiry', e.currentTarget)}
-              className="sf-pill"
-            >
-              <span>Anfrage</span>
-              <span aria-hidden="true" className="text-[11px] leading-none">
-                →
-              </span>
-            </button>
           </nav>
 
-          {/* Flush-Left Monospace Intro Statement */}
-          {identity.heroIntro && (
-            <div className="pt-3.5 sm:pt-10 lg:pt-12 flex justify-end">
-              <div className="w-[70%] max-w-[17rem] sm:w-full sm:max-w-[32rem] space-y-1.5 sm:space-y-2.5 font-mono font-normal text-[0.76rem] sm:text-[1.15rem] lg:text-[1.23rem] xl:text-[1.32rem] leading-[1.45] sm:leading-[1.42] tracking-[-0.01em] text-pretty text-ink/90">
-                <p>{identity.heroIntro}</p>
-                {identity.heroFocusLead && identity.heroFocusWords?.length > 0 && (
+          {/* Flush-Left Monospace Intro Statement with Cursor Proximity + Elongated Liquid Glass Anfrage CTA */}
+          <div className="pt-4 sm:pt-10 lg:pt-12 flex justify-end">
+            <div className="w-[70%] max-w-[17rem] sm:w-full sm:max-w-[31rem]">
+              {identity.heroIntro && (
+                <div
+                  ref={heroIntroRef}
+                  className="space-y-1.5 sm:space-y-2.5 font-mono font-normal text-[0.76rem] sm:text-[1.15rem] lg:text-[1.23rem] xl:text-[1.32rem] leading-[1.44] sm:leading-[1.42] tracking-[-0.01em] text-pretty text-ink/90"
+                >
                   <p>
-                    {identity.heroFocusLead}{' '}
-                    <DiaText
-                      words={identity.heroFocusWords}
-                      suffix="."
-                      duration={2400}
-                      className="font-medium text-ink"
-                    />
+                    <TextCursorProximity
+                      containerRef={heroIntroRef}
+                      {...HERO_INTRO_PROXIMITY}
+                    >
+                      {identity.heroIntro}
+                    </TextCursorProximity>
                   </p>
-                )}
+                  {identity.heroFocusLead && identity.heroFocusWords?.length > 0 && (
+                    <p>
+                      <TextCursorProximity
+                        containerRef={heroIntroRef}
+                        {...HERO_INTRO_PROXIMITY}
+                      >
+                        {identity.heroFocusLead}
+                      </TextCursorProximity>{' '}
+                      <DiaText
+                        words={identity.heroFocusWords}
+                        suffix="."
+                        duration={3200}
+                        className="font-medium text-ink"
+                        proximityContainerRef={heroIntroRef}
+                        proximityProps={HERO_INTRO_PROXIMITY}
+                      />
+                    </p>
+                  )}
+                </div>
+              )}
+
+              <div className={identity.heroIntro ? 'mt-5 sm:mt-7' : ''}>
+                <LiquidGlassButton
+                  ref={heroInquiryBtnRef}
+                  size="hero"
+                  onClick={(e) => openOverlay('inquiry', e.currentTarget)}
+                  className="sf-inquiry-cta"
+                  contentClassName="w-full justify-between gap-4 sm:gap-6"
+                >
+                  <TextCursorProximity
+                    containerRef={heroInquiryBtnRef}
+                    radius={88}
+                    spread={0.08}
+                    styles={{
+                      scale: { from: 1, to: 1.18 },
+                    }}
+                    className="font-medium"
+                  >
+                    Anfrage
+                  </TextCursorProximity>
+                  <span aria-hidden="true" className="sf-cta-arrow text-[14px] sm:text-[15px]">
+                    →
+                  </span>
+                </LiquidGlassButton>
               </div>
             </div>
-          )}
+          </div>
         </header>
       ) : (
         /* =====================================================================
-           PROJECT DETAIL PAGES: Compact Unified Pill Header
+           PROJECT DETAIL PAGES: Compact Unified Liquid Glass Header
            ===================================================================== */
-        <header className="relative z-30 w-full px-4 sm:px-8 lg:px-10 pt-[max(1rem,env(safe-area-inset-top))] pb-3 shrink-0 flex items-center justify-between gap-2">
-          <div className="flex items-center gap-1.5 sm:gap-2">
-            <a href="/" onClick={handleBackToOverview} className="sf-pill">
+        <header className="relative z-30 w-full px-3 min-[360px]:px-4 sm:px-8 lg:px-10 pt-[max(1rem,env(safe-area-inset-top))] pb-3 shrink-0 flex items-center justify-between gap-1.5 min-[360px]:gap-2">
+          <div className="flex items-center gap-1.5 min-[360px]:gap-2 sm:gap-2.5">
+            <LiquidGlassButton href="/" onClick={handleBackToOverview} size="nav">
               ← Übersicht
-            </a>
+            </LiquidGlassButton>
 
-            <nav aria-label="Hauptnavigation" className="hidden sm:flex items-center gap-1.5 sm:gap-2">
-              <button
-                type="button"
+            <nav aria-label="Hauptnavigation" className="hidden sm:flex items-center gap-2 sm:gap-2.5">
+              <LiquidGlassButton
+                size="nav"
                 onClick={(e) => openOverlay('about', e.currentTarget)}
-                className="sf-pill"
               >
                 About
-              </button>
-              <button
-                type="button"
+              </LiquidGlassButton>
+              <LiquidGlassButton
+                size="nav"
                 onClick={(e) => openOverlay('exhibition', e.currentTarget)}
-                className="sf-pill"
               >
                 Exhibition
-              </button>
+              </LiquidGlassButton>
             </nav>
 
-            <button
+            <LiquidGlassButton
               ref={mobileToggleRef}
-              type="button"
+              size="iconSm"
               onClick={() => setMobileDrawerOpen((prev) => !prev)}
               aria-expanded={mobileDrawerOpen}
               aria-label={mobileDrawerOpen ? 'Menü schließen' : 'Menü öffnen'}
-              className="sm:hidden inline-flex items-center justify-center min-w-[36px] min-h-[36px] px-2.5 text-ink bg-white border border-ink/15 rounded-full active:opacity-70 transition-opacity cursor-pointer"
+              className="sm:hidden"
             >
               {mobileDrawerOpen ? (
                 <svg
                   aria-hidden="true"
                   viewBox="0 0 16 16"
-                  className="w-3 h-3 fill-none stroke-current"
+                  className="w-3.5 h-3.5 fill-none stroke-current"
                   strokeWidth="1.5"
                 >
                   <path d="M2 2L14 14M14 2L2 14" />
                 </svg>
               ) : (
-                <svg aria-hidden="true" viewBox="0 0 18 12" className="w-3.5 h-2.5 fill-current">
+                <svg aria-hidden="true" viewBox="0 0 18 12" className="w-4 h-3 fill-current">
                   <rect y="0" width="18" height="1.5" />
                   <rect y="5.25" width="18" height="1.5" />
                   <rect y="10.5" width="18" height="1.5" />
                 </svg>
               )}
-            </button>
+            </LiquidGlassButton>
           </div>
 
-          <div className="flex items-center gap-1.5 sm:gap-2">
-            <a
-              href="/"
-              aria-label="Zur Startseite"
-              className="sf-pill"
-            >
-              <SfMonogram />
-            </a>
-            <button
-              type="button"
+          <div className="flex items-center gap-1.5 min-[360px]:gap-2 sm:gap-2.5">
+            <LiquidGlassButton href="/" aria-label="Zur Startseite" size="nav" className="min-w-[40px]">
+              <SfMonogram className="h-[12px] sm:h-[12.5px] w-auto block" />
+            </LiquidGlassButton>
+            <LiquidGlassButton
+              size="nav"
               onClick={(e) => openOverlay('inquiry', e.currentTarget)}
-              className="sf-pill"
             >
               <span>Anfrage</span>
-              <span aria-hidden="true" className="text-[11px] leading-none">
+              <span aria-hidden="true" className="sf-cta-arrow-sm text-[12px]">
                 →
               </span>
-            </button>
+            </LiquidGlassButton>
           </div>
         </header>
       )}
@@ -320,28 +373,31 @@ export default function HeaderBar({ identity, showBackLink = false, exhibitionIt
       {/* Discreet Floating Scroll Controls on Start Page (fade in only after scrolling past hero) */}
       {!showBackLink && (
         <div
-          className={`fixed top-[max(0.875rem,env(safe-area-inset-top))] right-[max(0.75rem,env(safe-area-inset-right))] sm:top-5 sm:right-5 lg:right-6 z-30 flex items-center gap-1.5 sm:gap-2 transition-opacity duration-300 ${
+          ref={floatingControlsRef}
+          aria-hidden={!showScrollMark || undefined}
+          className={`fixed top-[max(0.875rem,env(safe-area-inset-top))] right-[max(0.75rem,env(safe-area-inset-right))] sm:top-5 sm:right-5 lg:right-6 z-30 flex items-center gap-2 sm:gap-2.5 transition-opacity duration-300 ${
             showScrollMark ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'
           }`}
         >
-          <button
-            type="button"
+          <LiquidGlassButton
+            size="nav"
             onClick={handleScrollToTop}
             aria-label="Nach oben scrollen"
-            className="sf-pill bg-white/90 backdrop-blur-sm"
+            tabIndex={showScrollMark ? undefined : -1}
+            className="min-w-[40px]"
           >
-            <SfMonogram />
-          </button>
-          <button
-            type="button"
+            <SfMonogram className="h-[12px] sm:h-[12.5px] w-auto block" />
+          </LiquidGlassButton>
+          <LiquidGlassButton
+            size="nav"
             onClick={(e) => openOverlay('inquiry', e.currentTarget)}
-            className="sf-pill bg-white/90 backdrop-blur-sm"
+            tabIndex={showScrollMark ? undefined : -1}
           >
             <span>Anfrage</span>
-            <span aria-hidden="true" className="text-[11px] leading-none">
+            <span aria-hidden="true" className="sf-cta-arrow-sm text-[12px]">
               →
             </span>
-          </button>
+          </LiquidGlassButton>
         </div>
       )}
     </>

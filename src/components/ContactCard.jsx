@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react';
+import LiquidGlassButton from './ui/LiquidGlassButton.jsx';
 
 function MailIcon() {
   return (
@@ -8,10 +9,12 @@ function MailIcon() {
       fill="none"
       stroke="currentColor"
       strokeWidth="1.5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
       className="w-4 h-4"
     >
-      <rect x="3" y="5" width="18" height="14" />
-      <path d="M3 6.5L12 13l9-6.5" />
+      <rect x="3" y="5" width="18" height="14" rx="2.5" />
+      <path d="M3.5 7L12 13l8.5-6" />
     </svg>
   );
 }
@@ -24,42 +27,24 @@ function InstagramIcon() {
       fill="none"
       stroke="currentColor"
       strokeWidth="1.5"
-      strokeLinecap="square"
-      strokeLinejoin="miter"
+      strokeLinecap="round"
+      strokeLinejoin="round"
       className="w-4 h-4"
     >
-      <rect x="2.75" y="2.75" width="18.5" height="18.5" rx="4.5" />
+      <rect x="2.75" y="2.75" width="18.5" height="18.5" rx="5" />
       <circle cx="12" cy="12" r="4.25" />
       <circle cx="17.5" cy="6.5" r="0.75" fill="currentColor" stroke="none" />
     </svg>
   );
 }
 
-function MapPinIcon() {
-  return (
-    <svg
-      aria-hidden="true"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.5"
-      className="w-4 h-4"
-    >
-      <path d="M12 21s-6-5.6-6-11a6 6 0 1 1 12 0c0 5.4-6 11-6 11z" />
-      <circle cx="12" cy="10" r="2" />
-    </svg>
-  );
-}
-
-const INPUT_CLASS =
-  'w-full rounded-none border border-ink/20 bg-white px-3 py-2.5 font-sans text-sm text-ink placeholder:text-ink-muted/60 focus-visible:outline-none focus-visible:border-ink transition-colors';
+const INPUT_CLASS = 'sf-glass-input';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 export default function ContactCard({
   email = 'mail@samirfeikert.com',
   instagram = { handle: '@samirfeikert', url: 'https://www.instagram.com/samirfeikert/' },
-  location = 'Düsseldorf',
 }) {
   const [name, setName] = useState('');
   const [senderEmail, setSenderEmail] = useState('');
@@ -156,10 +141,10 @@ export default function ContactCard({
   }`;
 
   return (
-    <div className="relative grid w-full border border-ink/15 bg-white md:grid-cols-2 lg:grid-cols-3">
-      {/* Left: Editorial Copy & 3 Direct Contact Tiles (Zero Phone / Street) */}
-      <div className="flex flex-col justify-between px-5 py-7 sm:px-8 sm:py-9 lg:col-span-2">
-        <div className="space-y-4">
+    <div className="sf-glass-panel relative grid w-full rounded-[28px] sm:rounded-[32px] overflow-hidden md:grid-cols-2 lg:grid-cols-3">
+      {/* Left: Editorial Copy & 2 Direct Contact Tiles (E-Mail + Instagram) */}
+      <div className="flex flex-col justify-between px-6 py-7 sm:px-10 sm:py-10 lg:col-span-2">
+        <div className="space-y-3.5">
           <h3 className="font-display font-medium uppercase text-2xl sm:text-3xl lg:text-4xl leading-[1.08] tracking-[-0.015em] text-ink">
             Anfrage
           </h3>
@@ -169,20 +154,20 @@ export default function ContactCard({
           </p>
         </div>
 
-        <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="mt-8 grid gap-3 sm:gap-4 sm:grid-cols-2">
           <a
             href={`mailto:${email}`}
             onClick={handleCopyEmail}
-            className="group flex items-center gap-3 py-2 text-ink hover:opacity-80 transition-opacity"
+            className="group flex items-center gap-3.5 rounded-2xl p-2.5 -mx-2.5 text-ink hover:bg-white/75 transition-colors"
           >
-            <div className="shrink-0 bg-ink-tint border border-ink/10 p-3 text-ink">
+            <div className="shrink-0 rounded-full bg-white/85 border border-ink/15 shadow-[inset_0_1px_0_rgba(255,255,255,0.75),0_1px_4px_rgba(0,0,0,0.03)] p-3 text-ink">
               <MailIcon />
             </div>
             <div className="min-w-0">
-              <p className="font-sans font-medium text-xs uppercase tracking-[0.04em] text-ink">
-                E-Mail {copied && <span className="text-ink-muted normal-case font-normal">· Kopiert</span>}
+              <p className="font-sans font-medium text-xs text-ink">
+                E-Mail {copied && <span className="text-ink-muted font-normal">· Kopiert</span>}
               </p>
-              <p className="font-sans text-xs text-ink-muted truncate underline underline-offset-4 group-hover:text-ink transition-colors">
+              <p className="font-sans text-xs text-ink-muted truncate group-hover:text-ink transition-colors">
                 {email}
               </p>
             </div>
@@ -193,39 +178,27 @@ export default function ContactCard({
             target="_blank"
             rel="noopener noreferrer"
             aria-label={`Instagram ${instagram.handle}`}
-            className="group flex items-center gap-3 py-2 text-ink hover:opacity-80 transition-opacity"
+            className="group flex items-center gap-3.5 rounded-2xl p-2.5 -mx-2.5 text-ink hover:bg-white/75 transition-colors"
           >
-            <div className="shrink-0 bg-ink-tint border border-ink/10 p-3 text-ink">
+            <div className="shrink-0 rounded-full bg-white/85 border border-ink/15 shadow-[inset_0_1px_0_rgba(255,255,255,0.75),0_1px_4px_rgba(0,0,0,0.03)] p-3 text-ink">
               <InstagramIcon />
             </div>
             <div className="min-w-0">
-              <p className="font-sans font-medium text-xs uppercase tracking-[0.04em] text-ink">
+              <p className="font-sans font-medium text-xs text-ink">
                 Instagram
               </p>
-              <p className="font-sans text-xs text-ink-muted truncate underline underline-offset-4 group-hover:text-ink transition-colors">
+              <p className="font-sans text-xs text-ink-muted truncate group-hover:text-ink transition-colors">
                 {instagram.handle}
               </p>
             </div>
           </a>
-
-          <div className="flex items-center gap-3 py-2 text-ink sm:col-span-2 lg:col-span-1">
-            <div className="shrink-0 bg-ink-tint border border-ink/10 p-3 text-ink">
-              <MapPinIcon />
-            </div>
-            <div className="min-w-0">
-              <p className="font-sans font-medium text-xs uppercase tracking-[0.04em] text-ink">
-                Standort
-              </p>
-              <p className="font-sans text-xs text-ink-muted truncate">{location}</p>
-            </div>
-          </div>
         </div>
       </div>
 
-      {/* Right: Monochrome Inquiry Form Panel */}
-      <div className="flex items-center border-t border-ink/15 bg-ink-tint p-5 sm:p-7 md:col-span-1 md:border-t-0 md:border-l">
+      {/* Right: Apple-Inspired Frosted Inquiry Form Panel */}
+      <div className="flex items-center border-t border-ink/15 bg-ink-tint/55 p-6 sm:p-8 md:col-span-1 md:border-t-0 md:border-l">
         {status === 'success' ? (
-          <div className="w-full space-y-4 py-4" aria-live="polite">
+          <div className="w-full space-y-5 py-4" aria-live="polite">
             <p className="font-display font-medium uppercase text-sm tracking-[0.02em] text-ink">
               Anfrage gesendet
             </p>
@@ -233,19 +206,18 @@ export default function ContactCard({
               Danke für deine Nachricht — sie ist direkt bei mir eingegangen und ich melde mich
               zeitnah zurück.
             </p>
-            <button
-              type="button"
+            <LiquidGlassButton
+              size="nav"
               onClick={() => {
                 mountedAtRef.current = Date.now();
                 setStatus('idle');
               }}
-              className="inline-flex items-center justify-center min-h-[40px] px-4 py-2 border border-ink bg-white text-ink hover:bg-ink hover:text-white font-sans text-xs uppercase tracking-[0.06em] rounded-none transition-colors cursor-pointer"
             >
               Weitere Nachricht schreiben
-            </button>
+            </LiquidGlassButton>
           </div>
         ) : (
-          <form onSubmit={handleSubmit} noValidate className="w-full space-y-3.5">
+          <form onSubmit={handleSubmit} noValidate className="w-full space-y-4">
             {/* Hidden honeypot against automated bots */}
             <div className="sr-only" aria-hidden="true">
               <label htmlFor="sf-contact-website">Website</label>
@@ -263,7 +235,7 @@ export default function ContactCard({
             <div className="flex flex-col gap-1.5">
               <label
                 htmlFor="sf-contact-name"
-                className="font-sans font-medium text-xs uppercase tracking-[0.04em] text-ink"
+                className="font-sans font-medium text-[12px] text-ink/75 pl-1"
               >
                 Name
               </label>
@@ -284,7 +256,7 @@ export default function ContactCard({
             <div className="flex flex-col gap-1.5">
               <label
                 htmlFor="sf-contact-email"
-                className="font-sans font-medium text-xs uppercase tracking-[0.04em] text-ink"
+                className="font-sans font-medium text-[12px] text-ink/75 pl-1"
               >
                 E-Mail
               </label>
@@ -305,7 +277,7 @@ export default function ContactCard({
             <div className="flex flex-col gap-1.5">
               <label
                 htmlFor="sf-contact-message"
-                className="font-sans font-medium text-xs uppercase tracking-[0.04em] text-ink"
+                className="font-sans font-medium text-[12px] text-ink/75 pl-1"
               >
                 Nachricht
               </label>
@@ -318,12 +290,15 @@ export default function ContactCard({
                 value={message}
                 onChange={(e) => setMessage(e.target.value)}
                 placeholder="Projekt, Zeitraum oder Idee …"
-                className={`${INPUT_CLASS} min-h-[96px] resize-y`}
+                className={`${INPUT_CLASS} min-h-[104px] resize-y`}
               />
             </div>
 
             {status === 'error' && errorText && (
-              <div role="alert" className="space-y-1.5 border border-ink/20 bg-white p-3 text-xs text-ink">
+              <div
+                role="alert"
+                className="space-y-1.5 rounded-2xl border border-ink/12 bg-white/80 p-3.5 text-xs text-ink"
+              >
                 <p>{errorText}</p>
                 <p className="text-ink-muted">
                   <a
@@ -345,13 +320,24 @@ export default function ContactCard({
               </div>
             )}
 
-            <button
-              type="submit"
-              disabled={status === 'submitting'}
-              className="w-full inline-flex items-center justify-center min-h-[44px] px-5 py-3 bg-ink text-white border border-ink hover:bg-white hover:text-ink disabled:opacity-50 font-sans text-xs uppercase tracking-[0.08em] rounded-none transition-colors cursor-pointer"
-            >
-              {status === 'submitting' ? 'Wird gesendet…' : 'Anfrage senden'}
-            </button>
+            <div className="pt-1">
+              <LiquidGlassButton
+                type="submit"
+                size="hero"
+                disabled={status === 'submitting'}
+                className="w-full"
+                contentClassName="w-full justify-center gap-2.5"
+              >
+                <span className="font-medium">
+                  {status === 'submitting' ? 'Wird gesendet…' : 'Anfrage senden'}
+                </span>
+                {status !== 'submitting' && (
+                  <span aria-hidden="true" className="sf-cta-arrow-sm text-[13px] leading-none">
+                    →
+                  </span>
+                )}
+              </LiquidGlassButton>
+            </div>
           </form>
         )}
       </div>

@@ -18,6 +18,28 @@
   --ink: #000000;
   --ink-muted: #616161;
   --ink-veil: rgba(0, 0, 0, 0.3);
+
+  /* Shared Frosted Liquid Glass tokens (pure CSS, subtle & calm across browsers) */
+  --sf-glass-filter: blur(9px) saturate(120%);
+  --sf-glass-bg: rgba(252, 252, 252, 0.72);
+  --sf-glass-bg-hover: rgba(255, 255, 255, 0.86);
+  --sf-glass-grad: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.16) 0%,
+    rgba(255, 255, 255, 0.01) 100%
+  );
+  --sf-glass-border: rgba(0, 0, 0, 0.09);
+  --sf-glass-border-hover: rgba(0, 0, 0, 0.15);
+  --sf-glass-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.025),
+    0 3px 8px rgba(0, 0, 0, 0.03),
+    inset 0 1px 0 rgba(255, 255, 255, 0.65),
+    inset 0 -1px 1px rgba(0, 0, 0, 0.02);
+  --sf-glass-shadow-hover:
+    0 1px 3px rgba(0, 0, 0, 0.035),
+    0 4px 12px rgba(0, 0, 0, 0.045),
+    inset 0 1px 0 rgba(255, 255, 255, 0.78),
+    inset 0 -1px 1px rgba(0, 0, 0, 0.03);
 }
 
 @view-transition {
@@ -133,21 +155,237 @@
       -webkit-text-fill-color: currentColor;
       color: currentColor;
     }
+
+    .sf-dia-tint {
+      animation: none;
+      color: currentColor;
+    }
+
+    .sf-liquid-glass-sheen {
+      display: none;
+    }
   }
 }
 
 @layer components {
   .sf-pill {
-    @apply inline-flex items-center justify-center gap-1.5 min-h-[36px] sm:min-h-[34px] px-3.5 sm:px-4 py-1.5 font-sans font-normal text-[12px] sm:text-[13px] leading-none tracking-[0.01em] text-ink bg-white border border-ink/15 rounded-full transition-colors duration-200 cursor-pointer shadow-[0_1px_2px_rgba(0,0,0,0.03)] active:opacity-80;
+    @apply inline-flex items-center justify-center shrink-0 whitespace-nowrap gap-1.5 min-h-[40px] sm:min-h-[38px] px-4 sm:px-[18px] py-2 font-sans font-normal text-[13.5px] sm:text-[14.5px] leading-none tracking-[0.01em] text-ink cursor-pointer;
+    position: relative;
+    border-radius: 9999px;
+    background-color: var(--sf-glass-bg);
+    background-image: var(--sf-glass-grad);
+    border: 1px solid var(--sf-glass-border);
+    -webkit-backdrop-filter: var(--sf-glass-filter);
+    backdrop-filter: var(--sf-glass-filter);
+    box-shadow: var(--sf-glass-shadow);
+    transition:
+      transform 280ms cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 280ms cubic-bezier(0.22, 1, 0.36, 1),
+      border-color 220ms ease,
+      background-color 220ms ease;
     text-decoration: none;
+  }
+
+  .sf-pill:active {
+    transform: scale(0.98);
   }
 
   @media (hover: hover) {
     .sf-pill:hover {
-      background-color: var(--ink);
-      color: #ffffff;
-      border-color: var(--ink);
+      transform: scale(1.012);
+      background-color: var(--sf-glass-bg-hover);
+      border-color: var(--sf-glass-border-hover);
+      box-shadow: var(--sf-glass-shadow-hover);
     }
+
+    .sf-pill:hover:active {
+      transform: scale(0.985);
+    }
+  }
+
+  /* Subtle Frosted Liquid Glass Button (pure CSS Milchglas + delicate specular rim) */
+  .sf-liquid-btn {
+    position: relative;
+    z-index: 0;
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    white-space: nowrap;
+    border-radius: 9999px;
+    font-family: 'Untitled Sans', 'Albert Sans', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-weight: 400;
+    line-height: 1;
+    color: var(--ink);
+    background: transparent;
+    text-decoration: none;
+    cursor: pointer;
+    user-select: none;
+    -webkit-user-select: none;
+    transition:
+      transform 280ms cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 200ms ease;
+  }
+
+  .sf-liquid-btn:active {
+    transform: scale(0.98);
+  }
+
+  .sf-liquid-btn:disabled {
+    pointer-events: none;
+    opacity: 0.45;
+  }
+
+  .sf-liquid-glass-surface {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    background-color: var(--sf-glass-bg);
+    background-image: var(--sf-glass-grad);
+    border: 1px solid var(--sf-glass-border);
+    -webkit-backdrop-filter: var(--sf-glass-filter);
+    backdrop-filter: var(--sf-glass-filter);
+    box-shadow: var(--sf-glass-shadow);
+    transition:
+      background-color 220ms ease,
+      border-color 220ms ease,
+      box-shadow 280ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .sf-liquid-glass-sheen {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    border-radius: inherit;
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  .sf-liquid-glass-sheen::after {
+    content: '';
+    position: absolute;
+    inset: -25% -65%;
+    background: linear-gradient(
+      112deg,
+      transparent 40%,
+      rgba(255, 255, 255, 0.12) 50%,
+      transparent 60%
+    );
+    transform: translate3d(-65%, 0, 0);
+    opacity: 0;
+    /* Fade out on leave without reversing the reflection across the glass; reset once invisible */
+    transition:
+      opacity 140ms ease,
+      transform 0ms linear 150ms;
+  }
+
+  /* Clean single-arrow slide on Inquiry CTA (left -> right on hover, smooth return on mouse leave) */
+  .sf-cta-arrow,
+  .sf-cta-arrow-sm {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
+    flex-shrink: 0;
+    transform: translate3d(0, 0, 0);
+    transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  @media (hover: hover) {
+    .sf-liquid-btn:hover {
+      transform: scale(1.012);
+    }
+
+    .sf-liquid-btn:hover:active {
+      transform: scale(0.985);
+    }
+
+    .sf-liquid-btn:hover .sf-liquid-glass-surface {
+      background-color: var(--sf-glass-bg-hover);
+      border-color: var(--sf-glass-border-hover);
+      box-shadow: var(--sf-glass-shadow-hover);
+    }
+
+    .sf-liquid-btn:hover .sf-liquid-glass-sheen::after {
+      transform: translate3d(65%, 0, 0);
+      opacity: 1;
+      transition:
+        transform 580ms cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 160ms ease;
+    }
+
+    .sf-inquiry-cta:hover {
+      transform: scale(1.01);
+    }
+
+    .sf-inquiry-cta:hover:active {
+      transform: scale(0.985);
+    }
+
+    .sf-inquiry-cta:hover .sf-cta-arrow {
+      transform: translate3d(6px, 0, 0);
+    }
+
+    .sf-liquid-btn:hover .sf-cta-arrow-sm {
+      transform: translate3d(4px, 0, 0);
+    }
+  }
+
+  @media (hover: hover) and (min-width: 640px) {
+    .sf-inquiry-cta:hover .sf-cta-arrow {
+      transform: translate3d(10px, 0, 0);
+    }
+  }
+
+  /* Subtle frosted glass cards & rounded inputs on pure white */
+  .sf-glass-panel {
+    background-color: rgba(252, 252, 252, 0.84);
+    background-image: linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.65) 0%,
+      rgba(248, 248, 248, 0.35) 100%
+    );
+    border: 1px solid rgba(0, 0, 0, 0.16);
+    -webkit-backdrop-filter: blur(10px) saturate(118%);
+    backdrop-filter: blur(10px) saturate(118%);
+    box-shadow:
+      0 1px 2px rgba(0, 0, 0, 0.025),
+      0 6px 18px rgba(0, 0, 0, 0.03),
+      inset 0 1px 0 rgba(255, 255, 255, 0.75);
+  }
+
+  .sf-glass-input {
+    width: 100%;
+    border-radius: 16px;
+    border: 1px solid rgba(0, 0, 0, 0.16);
+    background-color: rgba(255, 255, 255, 0.88);
+    padding: 0.7rem 0.95rem;
+    font-family: 'Untitled Sans', 'Albert Sans', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-size: 0.9375rem;
+    line-height: 1.4;
+    color: var(--ink);
+    box-shadow:
+      inset 0 1px 2px rgba(0, 0, 0, 0.025),
+      0 1px 0 rgba(255, 255, 255, 0.9);
+    transition:
+      background-color 200ms ease,
+      border-color 200ms ease,
+      box-shadow 200ms ease;
+  }
+
+  .sf-glass-input::placeholder {
+    color: rgba(97, 97, 97, 0.65);
+  }
+
+  .sf-glass-input:focus-visible {
+    outline: none;
+    background-color: #ffffff;
+    border-color: rgba(0, 0, 0, 0.42);
+    box-shadow:
+      0 0 0 4px rgba(0, 0, 0, 0.06),
+      inset 0 1px 2px rgba(0, 0, 0, 0.02);
   }
 }
 
@@ -480,10 +718,15 @@
 .sf-dia-wrap {
   position: relative;
   display: inline-grid;
+  justify-items: start;
   vertical-align: bottom;
-  overflow: hidden;
+  overflow: visible;
   padding-bottom: 0.12em;
   margin-bottom: -0.12em;
+}
+
+.sf-dia-wrap.sf-dia-clip {
+  overflow: hidden;
 }
 
 .sf-dia-slot {
@@ -527,12 +770,29 @@
 }
 
 .sf-dia-in {
-  animation: sf-dia-in 0.44s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: sf-dia-in 0.62s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .sf-dia-out {
   pointer-events: none;
-  animation: sf-dia-out 0.36s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation: sf-dia-out 0.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes sf-dia-tint {
+  0% {
+    color: #5c6b62;
+  }
+  45% {
+    color: #26312b;
+  }
+  100% {
+    color: currentColor;
+  }
+}
+
+.sf-dia-tint {
+  display: inline-block;
+  animation: sf-dia-tint 1.05s ease-out 0.08s both;
 }
 
 .sf-dia-shimmer {
@@ -550,5 +810,5 @@
   background-clip: text;
   -webkit-text-fill-color: transparent;
   color: transparent;
-  animation: sf-dia-sweep 0.85s ease-in-out 0.08s both;
+  animation: sf-dia-sweep 1.15s ease-in-out 0.1s both;
 }
