@@ -106,7 +106,7 @@ export default function HeaderBar({ identity, showBackLink = false, exhibitionIt
            ===================================================================== */
         <header
           id="top"
-          className="relative z-20 w-full px-3 sm:px-5 lg:px-6 pt-3 sm:pt-4 pb-14 sm:pb-20 lg:pb-28"
+          className="relative z-20 w-full px-3 sm:px-5 lg:px-6 pt-3 sm:pt-4 pb-8 sm:pb-20 lg:pb-28"
         >
           <h1 className="m-0 w-full">
             <a
@@ -156,8 +156,8 @@ export default function HeaderBar({ identity, showBackLink = false, exhibitionIt
 
           {/* Flush-Left Monospace Intro Statement */}
           {identity.heroIntro && (
-            <div className="pt-7 sm:pt-10 lg:pt-12 flex justify-end">
-              <div className="w-full max-w-[32rem] space-y-2.5 font-mono font-normal text-[1.02rem] sm:text-[1.15rem] lg:text-[1.23rem] xl:text-[1.32rem] leading-[1.42] tracking-[-0.01em] text-pretty text-ink/90">
+            <div className="pt-3.5 sm:pt-10 lg:pt-12 flex justify-end">
+              <div className="w-[70%] max-w-[17rem] sm:w-full sm:max-w-[32rem] space-y-1.5 sm:space-y-2.5 font-mono font-normal text-[0.76rem] sm:text-[1.15rem] lg:text-[1.23rem] xl:text-[1.32rem] leading-[1.45] sm:leading-[1.42] tracking-[-0.01em] text-pretty text-ink/90">
                 <p>{identity.heroIntro}</p>
                 {identity.heroFocusLead && identity.heroFocusWords?.length > 0 && (
                   <p>
