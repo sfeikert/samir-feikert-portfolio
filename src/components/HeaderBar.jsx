@@ -1,4 +1,5 @@
 import { Suspense, lazy, useEffect, useRef, useState } from 'react';
+import DiaText from './DiaText.jsx';
 import SamirWordmark from './SamirWordmark.jsx';
 import SfMonogram from './SfMonogram.jsx';
 
@@ -156,9 +157,20 @@ export default function HeaderBar({ identity, showBackLink = false, exhibitionIt
           {/* Flush-Left Monospace Intro Statement */}
           {identity.heroIntro && (
             <div className="pt-7 sm:pt-10 lg:pt-12 flex justify-end">
-              <p className="w-full max-w-[32rem] font-mono font-normal text-[1.02rem] sm:text-[1.15rem] lg:text-[1.23rem] xl:text-[1.32rem] leading-[1.42] tracking-[-0.01em] text-pretty text-ink/90">
-                {identity.heroIntro}
-              </p>
+              <div className="w-full max-w-[32rem] space-y-2.5 font-mono font-normal text-[1.02rem] sm:text-[1.15rem] lg:text-[1.23rem] xl:text-[1.32rem] leading-[1.42] tracking-[-0.01em] text-pretty text-ink/90">
+                <p>{identity.heroIntro}</p>
+                {identity.heroFocusLead && identity.heroFocusWords?.length > 0 && (
+                  <p>
+                    {identity.heroFocusLead}{' '}
+                    <DiaText
+                      words={identity.heroFocusWords}
+                      suffix="."
+                      duration={2400}
+                      className="font-medium text-ink"
+                    />
+                  </p>
+                )}
+              </div>
             </div>
           )}
         </header>

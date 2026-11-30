@@ -1,12 +1,12 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import SfMonogram from '../components/SfMonogram.jsx';
-import { siteIdentity } from '../data/projects.js';
+import { siteIdentity, legalIdentity } from '../data/projects.js';
 
-const street = siteIdentity.address?.street || 'Ruhrtalstraße 16';
-const city = siteIdentity.address?.city || '40233 Düsseldorf';
-const country = siteIdentity.address?.country || 'Deutschland';
-const phone = siteIdentity.phone || '+49 176 31501119';
+const street = legalIdentity.address?.street || 'Ruhrtalstraße 16';
+const city = legalIdentity.address?.city || '40233 Düsseldorf';
+const country = legalIdentity.address?.country || 'Deutschland';
+const phone = legalIdentity.phone || '+49 176 31501119';
 ---
 
 <BaseLayout

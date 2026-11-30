@@ -25,12 +25,26 @@ export const siteIdentity = {
   subtitle: 'Ausgebildeter Fotograf aus Düsseldorf',
   heroIntro:
     'Ausgebildeter Fotograf aus Düsseldorf mit Fokus auf authentische Bilder – analog inspiriert, aber modern und auf das Wesentliche reduziert.',
+  heroFocusLead: 'Dabei achte ich bei meinen Arbeiten auf',
+  heroFocusWords: [
+    'Licht',
+    'Farbe',
+    'Stimmung',
+    'Komposition',
+    'Authentizität',
+    'Momente',
+  ],
   email: 'mail@samirfeikert.com',
-  phone: '+49 176 31501119',
+  location: 'Düsseldorf',
   instagram: {
     handle: '@samirfeikert',
     url: 'https://www.instagram.com/samirfeikert/',
   },
+};
+
+// Kept strictly for static noindex legal pages so private phone/address never enter client JS bundles
+export const legalIdentity = {
+  phone: '+49 176 31501119',
   address: {
     street: 'Ruhrtalstraße 16',
     city: '40233 Düsseldorf',

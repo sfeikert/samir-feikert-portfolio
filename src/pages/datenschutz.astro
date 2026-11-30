@@ -1,11 +1,11 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import SfMonogram from '../components/SfMonogram.jsx';
-import { siteIdentity } from '../data/projects.js';
+import { siteIdentity, legalIdentity } from '../data/projects.js';
 
-const street = siteIdentity.address?.street || 'Ruhrtalstraße 16';
-const city = siteIdentity.address?.city || '40233 Düsseldorf';
-const phone = siteIdentity.phone || '+49 176 31501119';
+const street = legalIdentity.address?.street || 'Ruhrtalstraße 16';
+const city = legalIdentity.address?.city || '40233 Düsseldorf';
+const phone = legalIdentity.phone || '+49 176 31501119';
 ---
 
 <BaseLayout
@@ -114,12 +114,18 @@ const phone = siteIdentity.phone || '+49 176 31501119';
 
         <section class="space-y-2">
           <h2 class="font-medium text-ink uppercase tracking-wider text-[11px] mb-2">
-            5. Kontaktaufnahme (E-Mail & Telefon)
+            5. Kontaktaufnahme (Kontaktformular, E-Mail & Telefon)
           </h2>
           <p>
-            Wenn Sie per E-Mail oder Telefon Kontakt mit mir aufnehmen, werden Ihre Angaben (Name,
-            Kontaktdaten und Inhalt Ihrer Nachricht) ausschließlich zur Bearbeitung Ihrer Anfrage
-            verarbeitet.
+            Wenn Sie mir über das Kontaktformular, per E-Mail oder telefonisch schreiben, werden
+            Ihre Angaben (Name, E-Mail-Adresse und Inhalt Ihrer Nachricht) ausschließlich zur
+            Bearbeitung Ihrer Anfrage verarbeitet.
+          </p>
+          <p>
+            Für den technischen Versand von Nachrichten aus dem Kontaktformular wird der
+            E-Mail-Dienst <strong class="text-ink">Resend</strong> (Resend, Inc., Übertragung
+            TLS-verschlüsselt über Serverstandort EU/Irland, <code class="text-xs">eu-west-1</code>)
+            eingesetzt, um Ihre Anfrage direkt an mein Postfach zuzustellen.
           </p>
           <p>
             <strong class="text-ink">Rechtsgrundlage:</strong> Art. 6 Abs. 1 lit. b DSGVO

@@ -127,6 +127,12 @@
       transition-duration: 0.01ms !important;
       scroll-behavior: auto !important;
     }
+
+    .sf-dia-shimmer {
+      background-image: none;
+      -webkit-text-fill-color: currentColor;
+      color: currentColor;
+    }
   }
 }
 
@@ -468,4 +474,81 @@
 
 .sf-fade-out {
   animation: sf-fade-out 0.18s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* DiaText subtle slide + blur + charcoal-moss shimmer sweep */
+.sf-dia-wrap {
+  position: relative;
+  display: inline-grid;
+  vertical-align: bottom;
+  overflow: hidden;
+  padding-bottom: 0.12em;
+  margin-bottom: -0.12em;
+}
+
+.sf-dia-slot {
+  grid-area: 1 / 1;
+  white-space: nowrap;
+}
+
+@keyframes sf-dia-in {
+  from {
+    transform: translateY(105%);
+    opacity: 0;
+    filter: blur(4px);
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+    filter: blur(0);
+  }
+}
+
+@keyframes sf-dia-out {
+  from {
+    transform: translateY(0);
+    opacity: 1;
+    filter: blur(0);
+  }
+  to {
+    transform: translateY(-105%);
+    opacity: 0;
+    filter: blur(4px);
+  }
+}
+
+@keyframes sf-dia-sweep {
+  from {
+    background-position: 100% 0%;
+  }
+  to {
+    background-position: 0% 0%;
+  }
+}
+
+.sf-dia-in {
+  animation: sf-dia-in 0.44s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.sf-dia-out {
+  pointer-events: none;
+  animation: sf-dia-out 0.36s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.sf-dia-shimmer {
+  display: inline-block;
+  background-image: linear-gradient(
+    90deg,
+    #000000 42%,
+    #26312b 58%,
+    #3d5246 72%,
+    #707d75 86%,
+    #000000 100%
+  );
+  background-size: 250% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+  animation: sf-dia-sweep 0.85s ease-in-out 0.08s both;
 }
