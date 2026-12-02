@@ -6,7 +6,7 @@ export default function SamirWordmark({ className = 'block w-full h-auto' }) {
       fill="currentColor"
       aria-hidden="true"
       focusable="false"
-      className={className}
+      className={`sf-wordmark-svg ${className}`.trim()}
     >
       <g transform="scale(0.81136)">
         {/* SAMI — tilted 4.5° forward toward FEIKERT, anchored on baseline y=212 */}
@@ -29,6 +29,17 @@ export default function SamirWordmark({ className = 'block w-full h-auto' }) {
 
           {/* I */}
           <rect x="467" y="0" width="44" height="212" />
+
+          {/* I upward hover extension (inherits exact 4.5° slant & 44-unit width) */}
+          <g transform="translate(467, 2)">
+            <rect
+              x="0"
+              y="-50"
+              width="44"
+              height="50"
+              className="sf-wordmark-ext sf-wordmark-ext-i"
+            />
+          </g>
         </g>
 
         {/* R (tilted 4.5°) + V5 Squircle Cradle + upright FE (unified seamless ligature path) */}
@@ -58,6 +69,17 @@ export default function SamirWordmark({ className = 'block w-full h-auto' }) {
           fillRule="evenodd"
           d="M 0 0 L 214 0 L 214 44 L 184 44 L 184 212 L 140 212 L 140 44 L 118 44 C 125 51 128 59 128 68 C 128 97 115 116 94 123 L 128 212 L 78 212 L 58 132 L 45 132 L 45 212 L 0 212 Z M 53 39 L 74 39 C 88 39 92 49 92 65 C 92 81 88 91 74 91 L 53 91 C 47 91 45 86 45 79 L 45 51 C 45 44 47 39 53 39 Z"
         />
+
+        {/* T rightward hover extension (matches exact 44-unit top rail height) */}
+        <g transform="translate(1477, 0)">
+          <rect
+            x="0"
+            y="0"
+            width="54"
+            height="44"
+            className="sf-wordmark-ext sf-wordmark-ext-t"
+          />
+        </g>
       </g>
     </svg>
   );

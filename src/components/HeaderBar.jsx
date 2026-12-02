@@ -141,7 +141,7 @@ export default function HeaderBar({ identity, showBackLink = false, exhibitionIt
               href="#top"
               onClick={handleScrollToTop}
               aria-label={identity.name}
-              className="block w-full text-ink"
+              className="sf-wordmark-link block w-full text-ink"
             >
               <SamirWordmark className="block w-full h-auto" />
               <span className="sr-only">{identity.name}</span>
