@@ -767,6 +767,19 @@
   animation: sf-fade-out 0.18s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
+@keyframes sf-crossfade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.sf-slide-fade-in {
+  animation: sf-crossfade-in 0.36s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
 /* DiaText subtle slide + blur + charcoal-moss shimmer sweep */
 .sf-dia-wrap {
   position: relative;

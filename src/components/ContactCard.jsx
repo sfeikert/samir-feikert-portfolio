@@ -141,24 +141,24 @@ export default function ContactCard({
   }`;
 
   return (
-    <div className="relative grid w-full md:grid-cols-2 lg:grid-cols-3">
-      {/* Left: Editorial Copy & 2 Direct Contact Tiles (E-Mail + Instagram) */}
-      <div className="flex flex-col justify-between px-6 py-7 sm:px-10 sm:py-10 lg:px-12 lg:py-12 lg:col-span-2">
+    <div className="relative grid w-full gap-10 sm:gap-12 lg:gap-16 md:grid-cols-12 md:items-start">
+      {/* Left: Editorial Copy & 2 Direct Contact Links (E-Mail + Instagram) */}
+      <div className="flex flex-col justify-between space-y-8 md:col-span-5 lg:col-span-6">
         <div className="space-y-3.5">
           <h3 className="font-display font-medium uppercase text-2xl sm:text-3xl lg:text-4xl leading-[1.08] tracking-[-0.015em] text-ink">
             Anfrage
           </h3>
-          <p className="max-w-xl font-sans text-sm sm:text-base leading-[1.55] text-ink-muted">
+          <p className="max-w-md font-sans text-sm sm:text-base leading-[1.55] text-ink-muted">
             Für Auftragsarbeiten oder freie Projekte schreibe mir gerne über das Formular oder
             direkt per E-Mail.
           </p>
         </div>
 
-        <div className="mt-8 grid gap-3 sm:gap-4 sm:grid-cols-2">
+        <div className="grid gap-3 sm:gap-4 sm:grid-cols-2">
           <a
             href={`mailto:${email}`}
             onClick={handleCopyEmail}
-            className="group flex items-center gap-3.5 rounded-2xl p-2.5 -mx-2.5 text-ink hover:bg-white/75 transition-colors"
+            className="group flex items-center gap-3.5 rounded-2xl p-2.5 -mx-2.5 text-ink hover:bg-ink-tint/60 transition-colors"
           >
             <div className="shrink-0 rounded-full bg-white/85 border border-ink/15 shadow-[inset_0_1px_0_rgba(255,255,255,0.75),0_1px_4px_rgba(0,0,0,0.03)] p-3 text-ink">
               <MailIcon />
@@ -178,7 +178,7 @@ export default function ContactCard({
             target="_blank"
             rel="noopener noreferrer"
             aria-label={`Instagram ${instagram.handle}`}
-            className="group flex items-center gap-3.5 rounded-2xl p-2.5 -mx-2.5 text-ink hover:bg-white/75 transition-colors"
+            className="group flex items-center gap-3.5 rounded-2xl p-2.5 -mx-2.5 text-ink hover:bg-ink-tint/60 transition-colors"
           >
             <div className="shrink-0 rounded-full bg-white/85 border border-ink/15 shadow-[inset_0_1px_0_rgba(255,255,255,0.75),0_1px_4px_rgba(0,0,0,0.03)] p-3 text-ink">
               <InstagramIcon />
@@ -195,8 +195,8 @@ export default function ContactCard({
         </div>
       </div>
 
-      {/* Right: Apple-Inspired Frosted Inquiry Form Panel */}
-      <div className="flex items-center border-t border-ink/15 bg-ink-tint/55 p-6 sm:p-8 md:col-span-1 md:border-t-0 md:border-l">
+      {/* Right: Frameless Apple-Inspired Inquiry Form Directly on White */}
+      <div className="w-full md:col-span-7 lg:col-span-6">
         {status === 'success' ? (
           <div className="w-full space-y-5 py-4" aria-live="polite">
             <p className="font-display font-medium uppercase text-sm tracking-[0.02em] text-ink">

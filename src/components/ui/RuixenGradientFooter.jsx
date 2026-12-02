@@ -125,6 +125,9 @@ export function RuixenGradientFooter({
 
     measure();
     paint();
+    const ro =
+      typeof ResizeObserver !== 'undefined' ? new ResizeObserver(schedule) : null;
+    ro?.observe(doc.body);
     win.addEventListener('scroll', schedule, { passive: true });
     win.addEventListener('resize', schedule, { passive: true });
     win.addEventListener('wheel', onWheel, { passive: true });
@@ -134,6 +137,7 @@ export function RuixenGradientFooter({
 
     return () => {
       if (raf) win.cancelAnimationFrame(raf);
+      ro?.disconnect();
       win.removeEventListener('scroll', schedule);
       win.removeEventListener('resize', schedule);
       win.removeEventListener('wheel', onWheel);

@@ -1,8 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import HeaderBar from '../components/HeaderBar.jsx';
-import DriftingGallery from '../components/DriftingGallery.jsx';
-import MinimalFooter from '../components/MinimalFooter.jsx';
+import PortfolioShell from '../components/PortfolioShell.jsx';
 import { siteIdentity, galleryRows, exhibitionItems as defaultExhibitionItems } from '../data/projects.js';
 import { loadMedienProjects } from '../utils/loadMedien.js';
 
@@ -78,9 +76,10 @@ const homeJsonLd = {
   preloadImage={lcpPreload}
   jsonLd={homeJsonLd}
 >
-  <HeaderBar client:load identity={publicIdentity} exhibitionItems={activeExhibitionItems} />
-  <main id="main-content">
-    <DriftingGallery client:load rows={homeRows} />
-  </main>
-  <MinimalFooter client:load />
+  <PortfolioShell
+    client:load
+    identity={publicIdentity}
+    rows={homeRows}
+    exhibitionItems={activeExhibitionItems}
+  />
 </BaseLayout>

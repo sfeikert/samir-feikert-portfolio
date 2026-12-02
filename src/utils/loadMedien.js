@@ -237,104 +237,104 @@ const EXHIBITION_META = {
   island: {
     label: 'Iceland',
     cover: '_MG_0609.jpg',
-    collage: { left: 3.5, top: 2, width: 27.5, zIndex: 2 },
-    mobileCollage: { left: 3, top: 0.8, width: 56, zIndex: 2 },
+    collage: { left: 0, top: 1.5, width: 32, zIndex: 2 },
+    mobileCollage: { left: 0, top: 0.8, width: 60, zIndex: 2 },
   },
   'tokyo-japan': {
     label: 'Tokyo — Japan',
     cover: 'AE2E947B-066A-427F-B037-FD9B7F0F38B9.mp4',
-    collage: { left: 28, top: 0.5, width: 19, zIndex: 4 },
-    mobileCollage: { left: 52.5, top: 0.4, width: 44, zIndex: 4 },
+    collage: { left: 28, top: 0, width: 22, zIndex: 4 },
+    mobileCollage: { left: 52, top: 0.4, width: 48, zIndex: 4 },
   },
   soerenberg: {
     label: 'Sörenberg',
     cover: '_DSF2111.jpg',
-    collage: { left: 52, top: 3.5, width: 28.5, zIndex: 3 },
-    mobileCollage: { left: 12, top: 7.4, width: 62, zIndex: 5 },
+    collage: { left: 48, top: 3, width: 32, zIndex: 3 },
+    mobileCollage: { left: 8, top: 7.4, width: 66, zIndex: 5 },
   },
   'avia-tankstelle': {
     label: 'Avia — Night',
     cover: '_MG_1904.jpg',
-    collage: { left: 77.5, top: 1.2, width: 18.5, zIndex: 5 },
-    mobileCollage: { left: 55.5, top: 14.5, width: 41.5, zIndex: 6 },
+    collage: { left: 78, top: 0.8, width: 22, zIndex: 5 },
+    mobileCollage: { left: 54, top: 14.5, width: 46, zIndex: 6 },
   },
   'indien-street-photography': {
     label: 'India — Street',
     cover: 'IMG_2407.mp4',
-    collage: { left: 9, top: 16.5, width: 26.5, zIndex: 6 },
-    mobileCollage: { left: 3.5, top: 19.2, width: 55, zIndex: 7 },
+    collage: { left: 5, top: 16.5, width: 31, zIndex: 6 },
+    mobileCollage: { left: 0, top: 19.2, width: 60, zIndex: 7 },
   },
   alpen: {
     label: 'Alps',
     cover: 'R0009867.jpeg',
-    collage: { left: 42, top: 14.5, width: 20.5, zIndex: 5 },
-    mobileCollage: { left: 44, top: 25.6, width: 46.5, zIndex: 5 },
+    collage: { left: 40, top: 14.5, width: 24, zIndex: 5 },
+    mobileCollage: { left: 46, top: 25.6, width: 54, zIndex: 5 },
   },
   'cinque-terre': {
     label: 'Cinque Terre',
     cover: '_DSF2618.jpg',
-    collage: { left: 68, top: 21.5, width: 19.5, zIndex: 4 },
-    mobileCollage: { left: 4, top: 52, width: 43.5, zIndex: 6 },
+    collage: { left: 75, top: 21, width: 25, zIndex: 4 },
+    mobileCollage: { left: 0, top: 52, width: 48, zIndex: 6 },
   },
   marokko: {
     label: 'Morocco',
     cover: '_DSF6448.jpg',
-    collage: { left: 2.5, top: 33.5, width: 28.5, zIndex: 3 },
-    mobileCollage: { left: 1.5, top: 33.8, width: 57.5, zIndex: 6 },
+    collage: { left: 0, top: 33.5, width: 32, zIndex: 3 },
+    mobileCollage: { left: 0, top: 33.8, width: 62, zIndex: 6 },
   },
   vietnam: {
     label: 'Vietnam',
     cover: 'copy_3B1ACCDE-A781-4F23-B82E-C15A9559FAAC.mp4',
-    collage: { left: 28.5, top: 31, width: 18, zIndex: 6 },
-    mobileCollage: { left: 54, top: 38.6, width: 43, zIndex: 7 },
+    collage: { left: 28, top: 30.5, width: 21, zIndex: 6 },
+    mobileCollage: { left: 52, top: 38.6, width: 48, zIndex: 7 },
   },
   nepal: {
     label: 'Nepal',
     cover: 'copy_288C6509-9ED1-40B1-AB73-52A07E24EAEF.mp4',
-    collage: { left: 53, top: 39.5, width: 33, zIndex: 7 },
-    mobileCollage: { left: 16, top: 46.2, width: 68, zIndex: 8 },
+    collage: { left: 53, top: 39, width: 38, zIndex: 7 },
+    mobileCollage: { left: 14, top: 46.2, width: 74, zIndex: 8 },
   },
   istanbul: {
     label: 'Istanbul',
     cover: 'DSCF9147.JPG',
-    collage: { left: 14, top: 49, width: 32.5, zIndex: 5 },
-    mobileCollage: { left: 36, top: 56.8, width: 61, zIndex: 7 },
+    collage: { left: 10, top: 49, width: 36, zIndex: 5 },
+    mobileCollage: { left: 34, top: 56.8, width: 66, zIndex: 7 },
   },
   'landrover-roadtrip-frankreich': {
     label: 'France — Roadtrip',
     cover: '_DSF8081.jpg',
-    collage: { left: 44, top: 51.5, width: 20.5, zIndex: 6 },
-    mobileCollage: { left: 49, top: 65.4, width: 44.5, zIndex: 5 },
+    collage: { left: 43, top: 51.5, width: 24, zIndex: 6 },
+    mobileCollage: { left: 50, top: 65.4, width: 50, zIndex: 5 },
   },
   kambodscha: {
     label: 'Cambodia',
     cover: 'IMG_8004.jpeg',
-    collage: { left: 4, top: 67, width: 30, zIndex: 4 },
-    mobileCollage: { left: 2.5, top: 68.5, width: 56.5, zIndex: 6 },
+    collage: { left: 0, top: 67, width: 34, zIndex: 4 },
+    mobileCollage: { left: 0, top: 68.5, width: 62, zIndex: 6 },
   },
   jordanien: {
     label: 'Jordan',
     cover: '6CC5F030-651C-4CD4-9473-7C6399B4878E.mp4',
-    collage: { left: 71.5, top: 53.5, width: 21, zIndex: 4 },
-    mobileCollage: { left: 50, top: 75.8, width: 45, zIndex: 7 },
+    collage: { left: 74, top: 53, width: 26, zIndex: 4 },
+    mobileCollage: { left: 50, top: 75.8, width: 50, zIndex: 7 },
   },
   'indien-railway': {
     label: 'India — Railway',
     cover: 'IMG_3783.jpg',
-    collage: { left: 29.5, top: 73.5, width: 21.5, zIndex: 7 },
-    mobileCollage: { left: 5.5, top: 78.2, width: 46.5, zIndex: 5 },
+    collage: { left: 29, top: 73, width: 25, zIndex: 7 },
+    mobileCollage: { left: 0, top: 78.2, width: 52, zIndex: 5 },
   },
   'tokyo-shinjuku': {
     label: 'Tokyo — Shinjuku',
     cover: 'copy_A21D3ACA-0E38-4DCF-BC7D-0381CE3B8EA5.mp4',
-    collage: { left: 56.5, top: 69, width: 18, zIndex: 5 },
-    mobileCollage: { left: 56, top: 86.2, width: 40.5, zIndex: 4 },
+    collage: { left: 56, top: 68.5, width: 22, zIndex: 5 },
+    mobileCollage: { left: 54, top: 86.2, width: 46, zIndex: 4 },
   },
   'ente-trabi-sonnenuntergang': {
     label: '2CV & Trabant — Sunset',
     cover: '_DSF5941-Bearbeitet.jpg',
-    collage: { left: 71, top: 76.5, width: 22, zIndex: 6 },
-    mobileCollage: { left: 11, top: 87.6, width: 47, zIndex: 6 },
+    collage: { left: 74, top: 76, width: 26, zIndex: 6 },
+    mobileCollage: { left: 8, top: 87.6, width: 54, zIndex: 6 },
   },
 };
 
@@ -724,8 +724,8 @@ export function loadMedienProjects() {
       collectedFiles.push(...collectSeriesFromDir(entryPath, 'startseite', entry.name));
     } else if (lower === 'exhibition') {
       collectedFiles.push(...collectSeriesFromDir(entryPath, 'exhibition', entry.name));
-    } else if (lower === 'about') {
-      // Dedicated About portrait folder (served separately via /media/about-samir-*.webp)
+    } else if (lower === 'about' || lower === 'referenz' || lower === 'reference') {
+      // Dedicated About portrait and reference folders (not portfolio series)
       continue;
     } else {
       // Fallback: treat any top-level project folder outside startseite/Exhibition as startseite
