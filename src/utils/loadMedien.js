@@ -3,15 +3,17 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { galleryRows, getAllProjects, toProjectSlug } from '../data/projects.js';
 
-export const THUMB_TARGET_WIDTHS = [600, 1000];
-const LANDSCAPE_THUMB_WIDTHS = [600, 1000, 1400];
+export const THUMB_TARGET_WIDTHS = [600, 1200];
+const LANDSCAPE_THUMB_WIDTHS = [600, 1200, 1600];
+export const STAGE_LARGE_THRESHOLD_PX = 2200;
+export const STAGE_LARGE_THRESHOLD_BYTES = 900 * 1024;
 
 export function getThumbHash(publicUrl) {
   return crypto.createHash('sha1').update(publicUrl).digest('hex').slice(0, 10);
 }
 
 export function getThumbWidths(naturalWidth, naturalHeight = 0) {
-  const w = Number(naturalWidth) || 1000;
+  const w = Number(naturalWidth) || 1200;
   const h = Number(naturalHeight) || 0;
   const targets = h > 0 && w / h > 1.05 ? LANDSCAPE_THUMB_WIDTHS : THUMB_TARGET_WIDTHS;
   const set = new Set(targets.map((target) => Math.min(target, w)));
@@ -42,26 +44,38 @@ function resolveCoverThumbMeta(publicUrl, naturalWidth, naturalHeight, publicMed
 }
 
 function resolveDetailImageMeta(publicUrl, naturalWidth, publicMedienDir) {
-  const hash = getThumbHash(publicUrl);
+  const relSegments = publicUrl
+    .replace(/^\/medien\/+/, '')
+    .split('/')
+    .map((seg) => decodeURIComponent(seg));
+  const origAbsPath = path.join(publicMedienDir, ...relSegments);
   const w = Number(naturalWidth) || 1800;
-  const gridW = Math.min(800, w);
-  const stageW = Math.min(1800, w);
+  const origSize = fs.existsSync(origAbsPath) ? fs.statSync(origAbsPath).size : 0;
+
+  // Compact pre-optimized originals (<= 2200px & <= 900 KB) load untouched directly at 100% original quality
+  if (w <= STAGE_LARGE_THRESHOLD_PX && origSize > 0 && origSize <= STAGE_LARGE_THRESHOLD_BYTES) {
+    return { gridSrc: undefined, stageSrc: undefined, stageSrcSet: undefined };
+  }
+
+  const hash = getThumbHash(publicUrl);
+  const midW = Math.min(1000, w);
+  const fullW = Math.min(2200, w);
   const thumbsDir = path.join(publicMedienDir, '_thumbs');
 
-  const gridFile = `${hash}-800.webp`;
-  const stageFile = `${hash}-1800.webp`;
-  const hasGrid = fs.existsSync(path.join(thumbsDir, gridFile));
-  const hasStage = fs.existsSync(path.join(thumbsDir, stageFile));
+  const midFile = `${hash}-1000.webp`;
+  const fullFile = `${hash}-2200.webp`;
+  const hasMid = fs.existsSync(path.join(thumbsDir, midFile));
+  const hasFull = fs.existsSync(path.join(thumbsDir, fullFile));
 
-  const gridSrc = hasGrid ? `/medien/_thumbs/${gridFile}` : undefined;
-  const stageSrc = hasStage ? `/medien/_thumbs/${stageFile}` : gridSrc;
+  const gridSrc = hasMid ? `/medien/_thumbs/${midFile}` : undefined;
+  const stageSrc = hasFull ? `/medien/_thumbs/${fullFile}` : gridSrc;
 
   const byWidth = new Map();
-  if (hasGrid) {
-    byWidth.set(gridW, `/medien/_thumbs/${gridFile} ${gridW}w`);
+  if (hasMid) {
+    byWidth.set(midW, `/medien/_thumbs/${midFile} ${midW}w`);
   }
-  if (hasStage) {
-    byWidth.set(stageW, `/medien/_thumbs/${stageFile} ${stageW}w`);
+  if (hasFull) {
+    byWidth.set(fullW, `/medien/_thumbs/${fullFile} ${fullW}w`);
   }
 
   const stageSrcSet =

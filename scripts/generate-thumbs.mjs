@@ -1,11 +1,18 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import sharp from 'sharp';
-import { getThumbHash, getThumbWidths, loadMedienProjects } from '../src/utils/loadMedien.js';
+import {
+  STAGE_LARGE_THRESHOLD_BYTES,
+  STAGE_LARGE_THRESHOLD_PX,
+  getThumbHash,
+  getThumbWidths,
+  loadMedienProjects,
+} from '../src/utils/loadMedien.js';
 
 const rootDir = process.cwd();
 const publicDir = path.join(rootDir, 'public');
 const thumbsDir = path.join(publicDir, 'medien', '_thumbs');
+const scriptMtimeMs = fs.statSync(new URL(import.meta.url)).mtimeMs;
 
 function urlToPublicPath(publicUrl) {
   const decoded = publicUrl
@@ -16,13 +23,13 @@ function urlToPublicPath(publicUrl) {
   return path.join(publicDir, decoded);
 }
 
-async function ensureWebpThumb(srcAbsPath, destAbsPath, width, quality = 80) {
+async function ensureWebpThumb(srcAbsPath, destAbsPath, width, quality = 85) {
   if (!fs.existsSync(srcAbsPath)) return false;
 
   const srcStat = fs.statSync(srcAbsPath);
   if (fs.existsSync(destAbsPath)) {
     const destStat = fs.statSync(destAbsPath);
-    if (destStat.mtimeMs >= srcStat.mtimeMs && destStat.size > 0) {
+    if (destStat.mtimeMs >= Math.max(srcStat.mtimeMs, scriptMtimeMs) && destStat.size > 0) {
       return false;
     }
   }
@@ -48,7 +55,7 @@ async function main() {
   const tasks = [];
   const validFiles = new Set();
 
-  const queueThumb = (srcAbs, fileName, width, quality = 80) => {
+  const queueThumb = (srcAbs, fileName, width, quality = 85) => {
     if (validFiles.has(fileName)) return;
     validFiles.add(fileName);
     tasks.push({
@@ -71,12 +78,12 @@ async function main() {
       const widths = getThumbWidths(item.width, item.height);
 
       for (const w of widths) {
-        queueThumb(srcAbs, `${hash}-${w}.webp`, w, 80);
+        queueThumb(srcAbs, `${hash}-${w}.webp`, w, 85);
       }
     } else if (item.type === 'video' && item.poster) {
       const srcAbs = urlToPublicPath(item.poster);
       const hash = getThumbHash(item.poster);
-      queueThumb(srcAbs, `poster-${hash}-600.webp`, 600, 80);
+      queueThumb(srcAbs, `poster-${hash}-600.webp`, 600, 84);
     }
   }
 
@@ -86,13 +93,17 @@ async function main() {
         const srcAbs = urlToPublicPath(item.src);
         const hash = getThumbHash(item.src);
         const naturalWidth = Number(item.width) || 1800;
+        const origSize = fs.existsSync(srcAbs) ? fs.statSync(srcAbs).size : 0;
 
-        queueThumb(srcAbs, `${hash}-800.webp`, Math.min(800, naturalWidth), 80);
-        queueThumb(srcAbs, `${hash}-1800.webp`, Math.min(1800, naturalWidth), 84);
+        // Compact pre-optimized originals (<= 2200px & <= 900 KB) stay untouched for peak sharpness + fast loading
+        if (naturalWidth > STAGE_LARGE_THRESHOLD_PX || origSize > STAGE_LARGE_THRESHOLD_BYTES) {
+          queueThumb(srcAbs, `${hash}-1000.webp`, Math.min(1000, naturalWidth), 84);
+          queueThumb(srcAbs, `${hash}-2200.webp`, Math.min(2200, naturalWidth), 88);
+        }
       } else if (item.type === 'video' && item.poster) {
         const srcAbs = urlToPublicPath(item.poster);
         const hash = getThumbHash(item.poster);
-        queueThumb(srcAbs, `poster-${hash}-600.webp`, 600, 80);
+        queueThumb(srcAbs, `poster-${hash}-600.webp`, 600, 84);
       }
     }
   }

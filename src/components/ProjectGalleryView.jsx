@@ -73,6 +73,14 @@ const LAYOUT_STYLES = {
     sizes: '(min-width: 1024px) 62vw, 76vw',
     isFullFit: false,
   },
+  'compact-fit': {
+    container:
+      'absolute inset-0 w-full h-full flex items-center justify-center px-10 sm:px-14 lg:px-16 pt-14 sm:pt-12 pb-12 sm:pb-12',
+    media:
+      'block w-auto h-auto max-w-full sm:max-w-[740px] lg:max-w-[780px] max-h-[62vh] sm:max-h-[66vh] supports-[height:100svh]:max-h-[62svh] sm:supports-[height:100svh]:max-h-[66svh] object-contain pointer-events-none',
+    sizes: '(min-width: 1024px) 780px, 84vw',
+    isFullFit: false,
+  },
 };
 
 function hashSeed(text = '') {
@@ -91,9 +99,18 @@ function getSlideLayouts(items, slugSeed) {
 
   for (let index = 0; index < total; index++) {
     const item = items[index] || {};
-    const isLandscape = (item.width || 1080) > (item.height || 1350);
+    const w = item.width || 1080;
+    const h = item.height || 1350;
 
-    // Every landscape photo/video and Slide 0 always use full available viewport size
+    // Compact low-res originals (e.g. 1080x864 Basketball Portraits) stay at natural crisp scale instead of stretching edge-to-edge
+    if (item.type !== 'video' && w <= 1150 && h <= 1000) {
+      layouts.push('compact-fit');
+      continue;
+    }
+
+    const isLandscape = w > h;
+
+    // Every other landscape photo/video and Slide 0 always use full available viewport size
     if (isLandscape || index === 0 || total <= 1) {
       layouts.push('full-fit');
       continue;
