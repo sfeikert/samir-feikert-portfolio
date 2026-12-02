@@ -1,7 +1,6 @@
 import { Suspense, lazy, useEffect, useRef, useState } from 'react';
 import DiaText from './DiaText.jsx';
 import SamirWordmark from './SamirWordmark.jsx';
-import SfMonogram from './SfMonogram.jsx';
 import LiquidGlassButton from './ui/LiquidGlassButton.jsx';
 import TextCursorProximity from './ui/TextCursorProximity.jsx';
 
@@ -287,9 +286,6 @@ export default function HeaderBar({ identity, showBackLink = false, exhibitionIt
           </div>
 
           <div className="flex items-center gap-1.5 min-[360px]:gap-2 sm:gap-2.5">
-            <LiquidGlassButton href="/" aria-label="Zur Startseite" size="nav" className="min-w-[40px]">
-              <SfMonogram className="h-[12px] sm:h-[12.5px] w-auto block" />
-            </LiquidGlassButton>
             <LiquidGlassButton
               size="nav"
               onClick={(e) => openOverlay('inquiry', e.currentTarget)}
@@ -379,15 +375,6 @@ export default function HeaderBar({ identity, showBackLink = false, exhibitionIt
             showScrollMark ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'
           }`}
         >
-          <LiquidGlassButton
-            size="nav"
-            onClick={handleScrollToTop}
-            aria-label="Nach oben scrollen"
-            tabIndex={showScrollMark ? undefined : -1}
-            className="min-w-[40px]"
-          >
-            <SfMonogram className="h-[12px] sm:h-[12.5px] w-auto block" />
-          </LiquidGlassButton>
           <LiquidGlassButton
             size="nav"
             onClick={(e) => openOverlay('inquiry', e.currentTarget)}
