@@ -1,0 +1,80 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import AboutPageShell from '../components/AboutPageShell.jsx';
+import { siteIdentity } from '../data/projects.js';
+
+const siteOrigin = Astro.site || 'https://samirfeikert.com';
+const aboutUrl = new URL('/about', siteOrigin).href;
+const homeUrl = new URL('/', siteOrigin).href;
+
+const publicIdentity = {
+  name: siteIdentity.name,
+  subtitle: siteIdentity.subtitle,
+  email: siteIdentity.email,
+  instagram: siteIdentity.instagram,
+};
+
+const aboutPreload = {
+  href: '/media/about-samir-1400.webp',
+  srcSet: '/media/about-samir-800.webp 800w, /media/about-samir-1400.webp 1400w',
+  sizes: '(min-width: 1024px) 440px, 100vw',
+};
+
+const aboutJsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'ProfilePage',
+      '@id': `${aboutUrl}#webpage`,
+      url: aboutUrl,
+      name: 'About & Anfrage — Samir Feikert',
+      inLanguage: 'de-DE',
+      mainEntity: {
+        '@id': `${homeUrl}#person`,
+        '@type': 'Person',
+        name: siteIdentity.name,
+        jobTitle: 'Fotograf',
+        url: homeUrl,
+        image: new URL('/media/about-samir-1400.webp', siteOrigin).href,
+        email: `mailto:${siteIdentity.email}`,
+        address: {
+          '@type': 'PostalAddress',
+          addressLocality: 'Düsseldorf',
+          addressCountry: 'DE',
+        },
+        sameAs: [siteIdentity.instagram?.url || 'https://www.instagram.com/samirfeikert/'],
+      },
+    },
+    {
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        {
+          '@type': 'ListItem',
+          position: 1,
+          name: 'Startseite',
+          item: homeUrl,
+        },
+        {
+          '@type': 'ListItem',
+          position: 2,
+          name: 'About',
+          item: aboutUrl,
+        },
+      ],
+    },
+  ],
+};
+---
+
+<BaseLayout
+  title="About & Anfrage — Samir Feikert"
+  description="Hallo, ich bin Samir, ausgebildeter Fotograf in Düsseldorf. Freie Serien, Portraits, Editorials, Architektur und Auftragsarbeiten — jetzt anfragen."
+  ogImage="/media/about-samir-1400.webp"
+  ogImageAlt="Samir Feikert mit Kamera — Fotograf in Düsseldorf"
+  ogImageWidth={1400}
+  ogImageHeight={933}
+  preloadImage={aboutPreload}
+  jsonLd={aboutJsonLd}
+>
+  <AboutPageShell client:load identity={publicIdentity} />
+</BaseLayout>

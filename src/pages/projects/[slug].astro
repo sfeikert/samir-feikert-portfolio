@@ -23,7 +23,11 @@ const project = (currentIdx !== -1 ? projects[currentIdx] : null) || Astro.props
 const pageTitle = project?.label
   ? `${project.label} — ${siteIdentity.name}`
   : `${siteIdentity.name} — Fotograf aus Düsseldorf`;
-const pageDescription = `${project?.label || 'Projekt'} — Fotografische Serie von Samir Feikert, Fotograf aus Düsseldorf.`;
+const itemCount = project?.images?.length || 0;
+const pageDescription =
+  itemCount > 1
+    ? `${project?.label || 'Projekt'} — Fotografische Serie (${itemCount} Arbeiten) von Samir Feikert, Fotograf aus Düsseldorf.`
+    : `${project?.label || 'Projekt'} — Fotografische Serie von Samir Feikert, Fotograf aus Düsseldorf.`;
 
 const firstMedia = project?.images?.[0];
 let preloadImage = null;
@@ -47,13 +51,70 @@ const ogImage =
       firstMedia?.src ||
       project?.thumbSrc ||
       project?.src) || '/apple-touch-icon.png';
+
+const siteOrigin = Astro.site || 'https://samirfeikert.com';
+const homeUrl = new URL('/', siteOrigin).href;
+const projectUrl = new URL(`/projects/${encodeURIComponent(slug)}`, siteOrigin).href;
+
+const galleryImageUrls = Array.from(
+  new Set(
+    (project?.images || [])
+      .map((item) =>
+        item?.type === 'video'
+          ? item.posterWebp || item.poster
+          : item?.stageSrc || item?.thumbSrc || item?.src
+      )
+      .filter((src) => src && !src.endsWith('placeholder-black.svg'))
+      .map((src) => new URL(src, siteOrigin).href)
+  )
+);
+
+const projectJsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'ImageGallery',
+      '@id': `${projectUrl}#gallery`,
+      name: project?.label || 'Projekt',
+      description: pageDescription,
+      url: projectUrl,
+      inLanguage: 'de-DE',
+      creator: {
+        '@id': `${homeUrl}#person`,
+        '@type': 'Person',
+        name: siteIdentity.name,
+        url: homeUrl,
+      },
+      ...(galleryImageUrls.length > 0 ? { image: galleryImageUrls } : {}),
+    },
+    {
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        {
+          '@type': 'ListItem',
+          position: 1,
+          name: 'Startseite',
+          item: homeUrl,
+        },
+        {
+          '@type': 'ListItem',
+          position: 2,
+          name: project?.label || slug,
+          item: projectUrl,
+        },
+      ],
+    },
+  ],
+};
 ---
 
 <BaseLayout
   title={pageTitle}
   description={pageDescription}
   ogImage={ogImage}
+  ogImageAlt={`${project?.label || 'Projekt'} — Fotografie von Samir Feikert`}
   preloadImage={preloadImage}
+  jsonLd={projectJsonLd}
 >
   <ProjectGalleryView client:load project={project} />
 </BaseLayout>

@@ -5,14 +5,20 @@ const {
   title = 'Samir Feikert — Fotograf aus Düsseldorf',
   description = 'Ausgebildeter Fotograf aus Düsseldorf mit Fokus auf authentische Bilder – analog inspiriert, aber modern und auf das Wesentliche reduziert.',
   ogImage = null,
+  ogImageAlt = null,
+  ogImageWidth = null,
+  ogImageHeight = null,
   preloadImage = null,
   noindex = false,
   jsonLd = null,
 } = Astro.props;
 
 const siteOrigin = Astro.site || 'https://samirfeikert.com';
-const canonicalUrl = new URL(Astro.url.pathname, siteOrigin).href;
+const normalizedPath = Astro.url.pathname.length > 1 ? Astro.url.pathname.replace(/\/+$/, '') : '/';
+const canonicalUrl = new URL(normalizedPath, siteOrigin).href;
 const ogImageUrl = ogImage ? new URL(ogImage, siteOrigin).href : null;
+const gscVerification = import.meta.env.PUBLIC_GSC_VERIFICATION;
+const cfBeaconToken = import.meta.env.PUBLIC_CF_BEACON_TOKEN;
 ---
 
 <!doctype html>
@@ -22,23 +28,30 @@ const ogImageUrl = ogImage ? new URL(ogImage, siteOrigin).href : null;
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="theme-color" content="#ffffff" />
     {noindex && <meta name="robots" content="noindex, follow" />}
+    {gscVerification && <meta name="google-site-verification" content={gscVerification} />}
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="canonical" href={canonicalUrl} />
     <meta name="description" content={description} />
     <title>{title}</title>
 
     <!-- Open Graph / Social Sharing Previews (WhatsApp, iMessage, Instagram, LinkedIn) -->
     <meta property="og:type" content="website" />
+    <meta property="og:locale" content="de_DE" />
     <meta property="og:url" content={canonicalUrl} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:site_name" content="Samir Feikert" />
     {ogImageUrl && <meta property="og:image" content={ogImageUrl} />}
+    {ogImageUrl && ogImageAlt && <meta property="og:image:alt" content={ogImageAlt} />}
+    {ogImageUrl && ogImageWidth && <meta property="og:image:width" content={String(ogImageWidth)} />}
+    {ogImageUrl && ogImageHeight && <meta property="og:image:height" content={String(ogImageHeight)} />}
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
     {ogImageUrl && <meta name="twitter:image" content={ogImageUrl} />}
+    {ogImageUrl && ogImageAlt && <meta name="twitter:image:alt" content={ogImageAlt} />}
     {jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
     {preloadImage && (
       <link
@@ -48,6 +61,13 @@ const ogImageUrl = ogImage ? new URL(ogImage, siteOrigin).href : null;
         imagesrcset={preloadImage.srcSet}
         imagesizes={preloadImage.srcSet ? preloadImage.sizes : undefined}
         fetchpriority="high"
+      />
+    )}
+    {cfBeaconToken && (
+      <script
+        defer
+        src="https://static.cloudflareinsights.com/beacon.min.js"
+        data-cf-beacon={JSON.stringify({ token: cfBeaconToken, spa: true })}
       />
     )}
   </head>

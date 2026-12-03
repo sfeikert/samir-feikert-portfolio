@@ -36,9 +36,9 @@ export default function AboutOverlay({
     >
       {/* 1. Open Editorial Intro + Portrait */}
       <section className="space-y-6 sm:space-y-10">
-        <h2 className="max-w-4xl font-display font-medium text-2xl sm:text-4xl lg:text-5xl leading-[1.12] tracking-[-0.015em] text-ink">
+        <h1 className="max-w-4xl font-display font-medium text-2xl sm:text-4xl lg:text-5xl leading-[1.12] tracking-[-0.015em] text-ink">
           {content.headline}
-        </h2>
+        </h1>
 
         <div className="grid gap-8 sm:gap-12 lg:grid-cols-[1.05fr_0.95fr] lg:items-center">
           <div className="order-2 lg:order-1 space-y-4 sm:space-y-5">

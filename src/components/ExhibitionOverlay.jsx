@@ -128,6 +128,7 @@ export default function ExhibitionOverlay({ items }) {
       aria-label="Exhibition"
       className="sf-fade-in w-full overflow-x-clip pt-6 sm:pt-10 lg:pt-12 pb-6 sm:pb-10"
     >
+      <h1 className="sr-only">Exhibition — Samir Feikert</h1>
       {/* Desktop / Tablet Continuous Edge-to-Edge Collage Canvas */}
       <div className="hidden md:block relative w-full aspect-[1220/1920]">
         {activeItems.map((item, idx) => {

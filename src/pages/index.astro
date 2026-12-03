@@ -1,14 +1,11 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PortfolioShell from '../components/PortfolioShell.jsx';
-import { siteIdentity, galleryRows, exhibitionItems as defaultExhibitionItems } from '../data/projects.js';
+import { siteIdentity, galleryRows } from '../data/projects.js';
 import { loadMedienProjects } from '../utils/loadMedien.js';
 
 const medienData = loadMedienProjects();
 const activeRows = medienData?.rows?.length ? medienData.rows : galleryRows;
-const activeExhibitionItems = medienData?.exhibitionItems?.length
-  ? medienData.exhibitionItems
-  : defaultExhibitionItems;
 
 // Strip per-project `images[]` arrays from homepage island props (keeps index.html slim)
 const homeRows = activeRows.map((row) => ({
@@ -53,19 +50,44 @@ const publicIdentity = {
   heroFocusLead: siteIdentity.heroFocusLead,
   heroFocusWords: siteIdentity.heroFocusWords,
 };
+const siteOrigin = Astro.site || 'https://samirfeikert.com';
+const homeUrl = new URL('/', siteOrigin).href;
 const homeJsonLd = {
   '@context': 'https://schema.org',
-  '@type': 'Person',
-  name: 'Samir Feikert',
-  jobTitle: 'Fotograf',
-  description: siteIdentity.heroIntro,
-  url: 'https://samirfeikert.com/',
-  address: {
-    '@type': 'PostalAddress',
-    addressLocality: 'Düsseldorf',
-    addressCountry: 'DE',
-  },
-  sameAs: [siteIdentity.instagram?.url || 'https://www.instagram.com/samirfeikert/'],
+  '@graph': [
+    {
+      '@type': 'Person',
+      '@id': `${homeUrl}#person`,
+      name: 'Samir Feikert',
+      jobTitle: 'Fotograf',
+      description: siteIdentity.heroIntro,
+      url: homeUrl,
+      image: new URL('/media/about-samir-1400.webp', siteOrigin).href,
+      email: `mailto:${siteIdentity.email}`,
+      address: {
+        '@type': 'PostalAddress',
+        addressLocality: 'Düsseldorf',
+        addressCountry: 'DE',
+      },
+      areaServed: 'Düsseldorf',
+      knowsAbout: [
+        'Editorialfotografie',
+        'Portraitfotografie',
+        'Automotive-Fotografie',
+        'Architekturfotografie',
+        'Reportagefotografie',
+      ],
+      sameAs: [siteIdentity.instagram?.url || 'https://www.instagram.com/samirfeikert/'],
+    },
+    {
+      '@type': 'WebSite',
+      '@id': `${homeUrl}#website`,
+      url: homeUrl,
+      name: 'Samir Feikert — Fotograf aus Düsseldorf',
+      inLanguage: 'de-DE',
+      publisher: { '@id': `${homeUrl}#person` },
+    },
+  ],
 };
 ---
 
@@ -73,6 +95,7 @@ const homeJsonLd = {
   title="Samir Feikert — Fotograf aus Düsseldorf"
   description={siteIdentity.heroIntro}
   ogImage={homeOgImage}
+  ogImageAlt="Samir Feikert — Fotograf aus Düsseldorf"
   preloadImage={lcpPreload}
   jsonLd={homeJsonLd}
 >
@@ -80,6 +103,5 @@ const homeJsonLd = {
     client:load
     identity={publicIdentity}
     rows={homeRows}
-    exhibitionItems={activeExhibitionItems}
   />
 </BaseLayout>

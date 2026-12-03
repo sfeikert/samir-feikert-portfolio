@@ -145,9 +145,9 @@ export default function ContactCard({
       {/* Left: Editorial Copy & 2 Direct Contact Links (E-Mail + Instagram) */}
       <div className="flex flex-col justify-between space-y-8 md:col-span-5 lg:col-span-6">
         <div className="space-y-3.5">
-          <h3 className="font-display font-medium uppercase text-2xl sm:text-3xl lg:text-4xl leading-[1.08] tracking-[-0.015em] text-ink">
+          <h2 className="font-display font-medium uppercase text-2xl sm:text-3xl lg:text-4xl leading-[1.08] tracking-[-0.015em] text-ink">
             Anfrage
-          </h3>
+          </h2>
           <p className="max-w-md font-sans text-sm sm:text-base leading-[1.55] text-ink-muted">
             Für Auftragsarbeiten oder freie Projekte schreibe mir gerne über das Formular oder
             direkt per E-Mail.

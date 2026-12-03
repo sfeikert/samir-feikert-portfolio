@@ -148,16 +148,20 @@ function getSlideLayouts(items, slugSeed) {
   return layouts;
 }
 
+function isExhibitionReferrer(refUrl) {
+  return (
+    refUrl.pathname === '/exhibition' ||
+    refUrl.pathname === '/exhibition/' ||
+    (refUrl.pathname === '/' && refUrl.searchParams.get('overlay') === 'exhibition')
+  );
+}
+
 function navigateBack(cameFromExhibition) {
   if (cameFromExhibition) {
     if (window.history.length > 1 && document.referrer) {
       try {
         const refUrl = new URL(document.referrer);
-        if (
-          refUrl.origin === window.location.origin &&
-          refUrl.pathname === '/' &&
-          refUrl.searchParams.get('overlay') === 'exhibition'
-        ) {
+        if (refUrl.origin === window.location.origin && isExhibitionReferrer(refUrl)) {
           window.history.back();
           return;
         }
@@ -165,7 +169,7 @@ function navigateBack(cameFromExhibition) {
         // Fall through to exhibition URL
       }
     }
-    window.location.href = '/?overlay=exhibition';
+    window.location.href = '/exhibition';
     return;
   }
 
@@ -593,9 +597,11 @@ export default function ProjectGalleryView({ project }) {
     if (window.history.length > 1 && document.referrer) {
       try {
         const refUrl = new URL(document.referrer);
-        if (refUrl.origin === window.location.origin && refUrl.pathname === '/') {
-          const refIsExhibition = refUrl.searchParams.get('overlay') === 'exhibition';
-          if (cameFromExhibition ? refIsExhibition : !refIsExhibition) {
+        if (refUrl.origin === window.location.origin) {
+          const matchesTarget = cameFromExhibition
+            ? isExhibitionReferrer(refUrl)
+            : refUrl.pathname === '/' && !refUrl.searchParams.get('overlay');
+          if (matchesTarget) {
             e.preventDefault();
             window.history.back();
           }
@@ -612,7 +618,7 @@ export default function ProjectGalleryView({ project }) {
     <div className="relative h-[100vh] supports-[height:100svh]:h-[100svh] w-full overflow-hidden bg-white text-ink select-none">
       {/* Minimal Inverted Top-Left Back Link (Zero HeaderBar / Zero Pill Buttons) */}
       <a
-        href={cameFromExhibition ? '/?overlay=exhibition' : '/'}
+        href={cameFromExhibition ? '/exhibition' : '/'}
         onClick={handleBackClick}
         onPointerDown={(e) => e.stopPropagation()}
         onPointerUp={(e) => e.stopPropagation()}

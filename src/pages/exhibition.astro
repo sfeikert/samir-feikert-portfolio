@@ -1,0 +1,89 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ExhibitionPageShell from '../components/ExhibitionPageShell.jsx';
+import { siteIdentity, exhibitionItems as defaultExhibitionItems } from '../data/projects.js';
+import { loadMedienProjects } from '../utils/loadMedien.js';
+
+const medienData = loadMedienProjects();
+const activeExhibitionItems = medienData?.exhibitionItems?.length
+  ? medienData.exhibitionItems
+  : defaultExhibitionItems;
+
+const firstImageItem = activeExhibitionItems.find((item) => item.type !== 'video');
+const firstVisualItem = firstImageItem || activeExhibitionItems[0];
+
+const exhibitionPreload = firstImageItem
+  ? {
+      href: firstImageItem.thumbSrc || firstImageItem.src,
+      srcSet: firstImageItem.thumbSrcSet,
+      sizes: '(min-width: 768px) 38vw, 72vw',
+    }
+  : null;
+
+const exhibitionOgImage =
+  (firstVisualItem?.type === 'video'
+    ? firstVisualItem.posterWebp || firstVisualItem.poster
+    : firstVisualItem?.thumbSrc || firstVisualItem?.src) || '/apple-touch-icon.png';
+
+const publicIdentity = {
+  name: siteIdentity.name,
+  subtitle: siteIdentity.subtitle,
+};
+
+const siteOrigin = Astro.site || 'https://samirfeikert.com';
+const exhibitionUrl = new URL('/exhibition', siteOrigin).href;
+const homeUrl = new URL('/', siteOrigin).href;
+
+const exhibitionJsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'CollectionPage',
+      '@id': `${exhibitionUrl}#webpage`,
+      url: exhibitionUrl,
+      name: 'Exhibition — Samir Feikert',
+      description:
+        'Ausgewählte freie Serien, Reise- und Reportagefotografie von Samir Feikert, Fotograf aus Düsseldorf.',
+      inLanguage: 'de-DE',
+      creator: {
+        '@id': `${homeUrl}#person`,
+        '@type': 'Person',
+        name: siteIdentity.name,
+        url: homeUrl,
+      },
+    },
+    {
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        {
+          '@type': 'ListItem',
+          position: 1,
+          name: 'Startseite',
+          item: homeUrl,
+        },
+        {
+          '@type': 'ListItem',
+          position: 2,
+          name: 'Exhibition',
+          item: exhibitionUrl,
+        },
+      ],
+    },
+  ],
+};
+---
+
+<BaseLayout
+  title="Exhibition — Samir Feikert"
+  description="Ausgewählte freie Serien, Reise- und Reportagefotografie von Samir Feikert, Fotograf aus Düsseldorf."
+  ogImage={exhibitionOgImage}
+  ogImageAlt="Exhibition — Ausgewählte Fotografien von Samir Feikert"
+  preloadImage={exhibitionPreload}
+  jsonLd={exhibitionJsonLd}
+>
+  <ExhibitionPageShell
+    client:load
+    identity={publicIdentity}
+    exhibitionItems={activeExhibitionItems}
+  />
+</BaseLayout>
